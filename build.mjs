@@ -345,6 +345,7 @@ async function writeSitemap(posts) {
     { loc: `${site.url}/`, priority: '1.0' },
     { loc: `${site.url}/blog/`, priority: '0.8' },
     { loc: `${site.url}/support/`, priority: '0.6' },
+    { loc: `${site.url}/delete-account/`, priority: '0.4' },
     { loc: `${site.url}/privacy/`, priority: '0.4' },
     { loc: `${site.url}/terms/`, priority: '0.4' },
     ...posts.map((p) => ({
