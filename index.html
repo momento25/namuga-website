@@ -269,26 +269,26 @@ for (const demo of document.querySelectorAll('.demo')) {
   }, {threshold: .4}).observe(phone);
 }
 
-// 질문 펼치기: 답이 부드럽게 내려오고, 하나를 열면 다른 것은 닫힌다 (자바스크립트가 없으면 기본 펼침 그대로)
+// 질문 펼치기: 답이 부드럽게 내려온다. 여러 개를 함께 열어 둘 수 있다 (자바스크립트가 없으면 기본 펼침 그대로)
 function setupAccordion(selector) {
   const items = [...document.querySelectorAll(selector)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body = d => d.querySelector(':scope > :not(summary)');
   const open = d => {
     d.open = true;
-    if (!calm) body(d).animate([{ height: '0px', opacity: 0 }, { height: body(d).scrollHeight + 'px', opacity: 1 }], { duration: 280, easing: 'ease-out' });
+    if (!calm) body(d).animate([{ height: '0px', opacity: 0 }, { height: body(d).scrollHeight + 'px', opacity: 1 }], { duration: 160, easing: 'ease-out' });
   };
   const close = d => {
     if (calm) { d.open = false; return; }
     d.classList.add('closing');
-    const a = body(d).animate([{ height: body(d).offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 220, easing: 'ease-in' });
+    const a = body(d).animate([{ height: body(d).offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 130, easing: 'ease-in' });
     a.onfinish = () => { d.open = false; d.classList.remove('closing'); };
   };
   items.forEach(d => d.querySelector('summary').addEventListener('click', e => {
     e.preventDefault();
     if (d.classList.contains('closing')) return;
     if (d.open) close(d);
-    else { items.filter(o => o !== d && o.open).forEach(close); open(d); }
+    else open(d);
   }));
 }
 setupAccordion('.faq details');
