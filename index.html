@@ -276,12 +276,12 @@ function setupAccordion(selector) {
   const body = d => d.querySelector(':scope > :not(summary)');
   const open = d => {
     d.open = true;
-    if (!calm) body(d).animate([{ height: '0px', opacity: 0 }, { height: body(d).scrollHeight + 'px', opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    if (!calm) body(d).animate([{ height: '0px', opacity: 0 }, { height: body(d).scrollHeight + 'px', opacity: 1 }], { duration: 100, easing: 'ease-out' });
   };
   const close = d => {
     if (calm) { d.open = false; return; }
     d.classList.add('closing');
-    const a = body(d).animate([{ height: body(d).offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 130, easing: 'ease-in' });
+    const a = body(d).animate([{ height: body(d).offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 80, easing: 'ease-in' });
     a.onfinish = () => { d.open = false; d.classList.remove('closing'); };
   };
   items.forEach(d => d.querySelector('summary').addEventListener('click', e => {
