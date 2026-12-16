@@ -5,29 +5,29 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --color-bg: #FBF7F2;
+  --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-alt: #F5EEE6;
-  --color-primary: #3D6B4F;
+  --color-surface-alt: #FBFAF7;
+  --color-primary: #4B6418;
   --color-primary-fg: #FFFFFF;
-  --color-primary-hover: #345C43;
+  --color-primary-hover: #3C5113;
   --color-accent: #C97B8A;
-  --color-text: #2B2723;
-  --color-text-muted: #7A7168;
-  --color-border: #E8DFD5;
+  --color-text: #2E2419;
+  --color-text-muted: #5C5C5C;
+  --color-border: #DDDCD5;
   --color-shadow: 20 15 10;
 
   /* Palette v2 — 헤더/푸터·본문 리듬용. 웜톤 크림 팔레트에 맞춰 조정 */
-  --cream: #FBF7F2;
+  --cream: #FBFAF7;
   --white: #FFFFFF;
-  --sage: #EDEEE0;
-  --forest: #405A48;       /* 인터랙션(버튼·CTA 카드). forest-deep과 동일 hue family에서 한 단계 밝게 */
-  --forest-hover: #4A6852; /* 버튼 hover */
-  --forest-deep: #33473A;  /* 헤더·푸터 (앵커) */
-  --on-dark: #F5F1E8;
-  --on-dark-muted: rgba(245, 241, 232, 0.75);
-  --on-dark-subtle: rgba(245, 241, 232, 0.6);
-  --on-dark-border: rgba(245, 241, 232, 0.18);
+  --sage: #FBFAF7;
+  --forest: #4B6418;       /* 인터랙션(버튼·CTA 카드). forest-deep과 동일 hue family에서 한 단계 밝게 */
+  --forest-hover: #3C5113; /* 버튼 hover */
+  --forest-deep: #FFFFFF;  /* 헤더·푸터 (앵커) */
+  --on-dark: #2E2419;
+  --on-dark-muted: #5C5C5C;
+  --on-dark-subtle: #8a8275;
+  --on-dark-border: #DDDCD5;
 
   --radius-card: 24px;
   --radius-pill: 9999px;
@@ -36,7 +36,8 @@
   --container-pad: 20px;
 
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
-  --font-serif: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+  /* 제목: 새 홈과 같은 마루부리. 마루부리를 불러오지 않는 페이지(초대장)는 Pretendard 그대로 */
+  --font-serif: MaruBuri, 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
 }
 
 @media (min-width: 768px) {
@@ -194,13 +195,13 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 
 /* 헤더 내 CTA 버튼: 반전 (밝은 배경 + 진한 그린 글씨) */
 .site-header .btn-primary {
-  background: var(--cream);
-  color: var(--forest-deep);
+  background: var(--color-primary);
+  color: #FFFFFF;
   border-color: transparent;
 }
 .site-header .btn-primary:hover {
-  background: var(--white);
-  color: var(--forest-deep);
+  background: var(--color-primary-hover);
+  color: #FFFFFF;
 }
 
 .header-inner {
@@ -234,7 +235,7 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 }
 
 .nav-desktop a {
-  color: rgba(245, 241, 232, 0.85);
+  color: var(--on-dark-muted);
   font-size: 14.5px;
   font-weight: 500;
   transition: color 0.15s;
@@ -276,6 +277,7 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 .site-footer {
   background: var(--forest-deep);
   color: var(--on-dark);
+  border-top: 1px solid var(--on-dark-border);
   margin-top: 0;
   padding: 64px 0 40px;
 }
@@ -1231,3 +1233,23 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
   .duo-mockup { transition: none !important; }
   .duo-mockup:hover { transform: none !important; }
 }
+
+/* 지원 페이지 — 박스 없이 섹션으로 (새 홈 FAQ와 같은 화살표) */
+.help-intro { margin-top: 16px; color: var(--color-text-muted); font-size: 17px; line-height: 1.8; }
+.help-intro b { color: var(--color-text); }
+.help-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.help-jump a { border: 1px solid var(--color-border); border-radius: 9999px; padding: 8px 16px; font-size: 14.5px; color: var(--color-text); }
+.help-jump a:hover { border-color: var(--color-primary); text-decoration: none; }
+.help-section { margin-top: 64px; scroll-margin-top: 88px; }
+.help-title { font-size: 26px; padding-bottom: 16px; border-bottom: 2px solid var(--color-text); }
+.help-tag { display: block; font-family: var(--font-sans); font-size: 15px; font-weight: 700; color: var(--color-primary); margin-bottom: 6px; }
+.help-item { border-bottom: 1px solid var(--color-border); padding: 18px 0; }
+.help-item summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; font-size: 17px; font-weight: 700; }
+.help-item summary::-webkit-details-marker { display: none; }
+.help-item summary::after { content: ''; flex: none; width: 8px; height: 8px; border: solid #8a8275; border-width: 1px 1px 0 0; rotate: 45deg; margin-right: 4px; transition: rotate .2s; }
+.help-item[open] summary::after { rotate: 135deg; }
+.help-item p { margin-top: 10px; color: var(--color-text-muted); font-size: 16px; line-height: 1.8; }
+.help-text { margin-top: 20px; color: var(--color-text-muted); font-size: 16px; line-height: 1.8; }
+.help-text a { font-weight: 600; }
+.help-section .doc-links { margin-top: 20px; }
+@media (min-width: 768px) { .help-title { font-size: 30px; } }
