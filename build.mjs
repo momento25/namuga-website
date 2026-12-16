@@ -277,8 +277,8 @@ async function buildBlogIndex(posts) {
   <section class="blog-hero">
     <div class="container">
       <span class="section-label">블로그</span>
-      <h1>이야기를 남기는 마음</h1>
-      <p class="section-lead">부모님과 어떻게 이야기를 시작할지, 어떤 질문이 좋을지 고민된다면. 먼저 시작한 가족들의 이야기와 안내를 모았습니다.</p>
+      <h1>듣고 싶은 이야기가 있다면</h1>
+      <p class="section-lead">부모님께, 할머니 할아버지께, 혹은 처음 만난 어르신께. 이야기를 묻고 듣는 법에 대한 글을 모았습니다.</p>
     </div>
   </section>
   <section>
@@ -294,7 +294,7 @@ async function buildBlogIndex(posts) {
   await renderPage({
     dest: 'blog/index.html',
     title: '블로그 — 나무가 나뭇가지에게',
-    description: '부모님과 어떻게 이야기를 시작할지 고민될 때, 먼저 시작한 가족들의 이야기와 질문 가이드를 확인하세요.',
+    description: '부모님께, 할머니 할아버지께, 혹은 처음 만난 어르신께. 이야기를 묻고 듣는 법에 대한 글을 모았습니다.',
     canonical: `${site.url}/blog/`,
     bodyHtml: body,
   });

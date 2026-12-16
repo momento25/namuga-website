@@ -94,8 +94,8 @@ img.screen,video.screen{width:100%;height:100%;object-fit:cover;object-position:
 .faq summary::after,.faq-head a::after{content:'';flex:none;display:inline-block;width:8px;height:8px;border:solid #8a8275;border-width:1px 1px 0 0;rotate:45deg}
 .faq summary::after{margin-right:4px;transition:rotate .2s}
 .faq-head a::after{width:6px;height:6px;margin:0 4px 1px 6px}
-.faq details[open] summary::after{rotate:135deg}
-.faq details p{margin-top:8px;font-size:17px;color:#5C5C5C}
+.faq details[open]:not(.closing) summary::after{rotate:135deg}
+.faq details p{padding-top:8px;overflow:hidden;font-size:17px;color:#5C5C5C}
 
 .last{padding-bottom:64px}
 .last h2{margin-bottom:24px}
@@ -268,6 +268,30 @@ for (const demo of document.querySelectorAll('.demo')) {
     visible ? play() : stop();
   }, {threshold: .4}).observe(phone);
 }
+
+// 질문 펼치기: 답이 부드럽게 내려오고, 하나를 열면 다른 것은 닫힌다 (자바스크립트가 없으면 기본 펼침 그대로)
+function setupAccordion(selector) {
+  const items = [...document.querySelectorAll(selector)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const body = d => d.querySelector(':scope > :not(summary)');
+  const open = d => {
+    d.open = true;
+    if (!calm) body(d).animate([{ height: '0px', opacity: 0 }, { height: body(d).scrollHeight + 'px', opacity: 1 }], { duration: 280, easing: 'ease-out' });
+  };
+  const close = d => {
+    if (calm) { d.open = false; return; }
+    d.classList.add('closing');
+    const a = body(d).animate([{ height: body(d).offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 220, easing: 'ease-in' });
+    a.onfinish = () => { d.open = false; d.classList.remove('closing'); };
+  };
+  items.forEach(d => d.querySelector('summary').addEventListener('click', e => {
+    e.preventDefault();
+    if (d.classList.contains('closing')) return;
+    if (d.open) close(d);
+    else { items.filter(o => o !== d && o.open).forEach(close); open(d); }
+  }));
+}
+setupAccordion('.faq details');
 
 // 메뉴를 누르면 펼친 메뉴는 닫는다
 document.querySelectorAll('header details nav a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false));
