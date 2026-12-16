@@ -5,10 +5,9 @@
     </a>
     <nav class="nav-desktop" aria-label="주요 메뉴">
       <a href="{{ROOT}}">홈</a>
-      <a href="{{ROOT}}#how">서비스 소개</a>
       <a href="{{ROOT}}blog/">블로그</a>
       <a href="{{ROOT}}support/">지원</a>
-      <a class="btn btn-primary btn-sm" href="{{APP_STORE_URL}}" target="_blank" rel="noopener" data-ph-capture-attribute-cta="header_app_store">아이폰 다운로드</a>
+      <a class="btn btn-primary btn-sm" href="{{ROOT}}#download" data-store-link data-ios="{{APP_STORE_URL}}" data-android="{{PLAY_STORE_URL}}" data-ph-capture-attribute-cta="header_download">앱 다운로드</a>
     </nav>
     <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-mobile">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -20,9 +19,8 @@
   </div>
   <nav id="nav-mobile" class="nav-mobile" aria-label="모바일 메뉴" hidden>
     <a href="{{ROOT}}">홈</a>
-    <a href="{{ROOT}}#how">서비스 소개</a>
     <a href="{{ROOT}}blog/">블로그</a>
     <a href="{{ROOT}}support/">지원</a>
-    <a class="btn btn-primary" href="{{APP_STORE_URL}}" target="_blank" rel="noopener" data-ph-capture-attribute-cta="header_mobile_app_store">아이폰 다운로드</a>
+    <a class="btn btn-primary" href="{{ROOT}}#download" data-store-link data-ios="{{APP_STORE_URL}}" data-android="{{PLAY_STORE_URL}}" data-ph-capture-attribute-cta="header_mobile_download">앱 다운로드</a>
   </nav>
 </header>

@@ -11,6 +11,19 @@ if (typeof IntersectionObserver !== 'undefined') {
   document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 }
 
+// 앱 다운로드: 폰에서는 그 폰의 스토어로 바로, 버튼이 둘이면 하나만
+const deviceStore = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : null;
+if (deviceStore) {
+  document.querySelectorAll('[data-store-link]').forEach((a) => {
+    a.href = a.dataset[deviceStore];
+    a.target = '_blank';
+    a.rel = 'noopener';
+  });
+  document.querySelectorAll('[data-store]').forEach((a) => {
+    if (a.dataset.store !== deviceStore) a.remove();
+  });
+}
+
 // Mobile nav toggle
 document.querySelectorAll('.nav-toggle').forEach((btn) => {
   btn.addEventListener('click', () => {

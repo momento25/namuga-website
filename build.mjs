@@ -3,7 +3,7 @@
 // Writes: dist/
 
 import { promises as fs } from 'node:fs';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
@@ -227,9 +227,27 @@ ${bodyHtml}
   await fs.writeFile(outPath, html);
 }
 
+// PNG·WebP 머리에서 가로·세로를 읽는다 (새 의존성 없이). 모르면 null
+function readImageSize(file) {
+  try {
+    const b = readFileSync(file);
+    if (b.toString('ascii', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const kind = b.toString('ascii', 12, 16);
+      if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+      if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+      if (kind === 'VP8L') { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; }
+    }
+  } catch {}
+  return null;
+}
+
 function postThumbHtml(post) {
-  if (post.thumbnail && existsSync(path.join(IMAGES_DIR, post.thumbnail))) {
-    return `<img src="{{ROOT}}images/${post.thumbnail}" alt="${escapeHtml(post.title)}" loading="lazy">`;
+  const file = post.thumbnail && path.join(IMAGES_DIR, post.thumbnail);
+  if (file && existsSync(file)) {
+    const size = readImageSize(file);
+    const wh = size ? ` width="${size[0]}" height="${size[1]}"` : '';
+    return `<img src="{{ROOT}}images/${post.thumbnail}" alt="${escapeHtml(post.title)}"${wh} loading="lazy">`;
   }
   return `<div class="image-placeholder" role="img" aria-label="${escapeHtml(post.title)}"><span aria-hidden="true">🌿</span></div>`;
 }
@@ -313,7 +331,7 @@ async function buildBlogPost(post) {
         ${html}
       </div>
       <div class="article-cta">
-        <!-- @include:cta-notify -->
+        <!-- @include:cta-download -->
       </div>
     </div>
   </article>
