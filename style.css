@@ -219,15 +219,16 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
   color: var(--on-dark);
   font-family: var(--font-serif);
   font-weight: 700;
-  font-size: 17px;
+  font-size: 18px;
   text-decoration: none;
 }
+@media (min-width: 900px) { .brand { font-size: 20px; } }
 .brand:hover { text-decoration: none; opacity: 0.85; }
 
 .nav-desktop {
   display: none;
   align-items: center;
-  gap: 28px;
+  gap: 36px;
 }
 
 @media (min-width: 900px) {
@@ -235,12 +236,13 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 }
 
 .nav-desktop a {
-  color: var(--on-dark-muted);
-  font-size: 14.5px;
-  font-weight: 500;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
   transition: color 0.15s;
 }
-.nav-desktop a:hover { color: var(--on-dark); text-decoration: none; }
+.nav-desktop a:hover { color: var(--color-primary); text-decoration: none; }
+.nav-desktop .btn-primary { margin-left: 8px; }
 
 .nav-toggle {
   display: inline-flex;
@@ -275,7 +277,7 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
    ========================================================= */
 
 .site-footer {
-  background: var(--forest-deep);
+  background: var(--cream); /* 연한 종이색 — 새 홈 푸터와 같음 */
   color: var(--on-dark);
   border-top: 1px solid var(--on-dark-border);
   margin-top: 0;
@@ -983,21 +985,21 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
   margin-bottom: 40px;
 }
 
+/* 계정 삭제 안내 — 박스 없이 지원 페이지와 같은 섹션 모양 */
 .support-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 18px;
-  padding: 24px 28px;
-  margin-bottom: 16px;
+  margin-top: 48px;
 }
 
-.support-card-title {
+.support-card .support-card-title {
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--color-text);
-  margin-bottom: 12px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--color-text);
+  margin-bottom: 16px;
 }
+@media (min-width: 768px) { .support-card .support-card-title { font-size: 24px; } }
 
 .support-card p {
   font-size: 15.5px;

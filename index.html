@@ -36,6 +36,8 @@ header summary::-webkit-details-marker{display:none}
 header details nav{position:absolute;right:12px;top:52px;background:#fff;border:1px solid #DDDCD5;border-radius:16px;padding:6px 0;min-width:180px}
 header details nav a{display:block;padding:12px 20px;font-size:18px;font-weight:600}
 .pc-nav{display:none}
+header details nav .nav-cta{margin:6px 12px 4px;border-radius:12px;background:#4B6418;color:#fff;text-align:center}
+section{scroll-margin-top:64px}
 
 .hero{height:calc(100svh - 56px);min-height:500px;display:flex;flex-direction:column;justify-content:center;gap:56px;text-align:center;padding:0 24px 40px}
 .hero h1{font:700 clamp(26px,7vw,30px)/1.55 MaruBuri,serif}
@@ -99,7 +101,7 @@ img.screen,video.screen{width:100%;height:100%;object-fit:cover;object-position:
 .last h2{margin-bottom:24px}
 .last .btn{padding:19px;font-size:20px;margin-top:12px;border-radius:16px}
 
-footer{padding:0 24px 40px;text-align:center;font-size:13px;color:#5C5C5C}
+footer{margin-top:0;padding:40px 24px 48px;text-align:center;font-size:13px;color:#5C5C5C;background:#FBFAF7;border-top:1px solid #DDDCD5}
 .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-bottom:10px}
 .foot-links a{padding:6px 0}
 footer p+p{margin-top:2px}
@@ -110,7 +112,11 @@ footer p+p{margin-top:2px}
   header{height:72px;padding:0 40px}
   .logo{font-size:20px}
   header details{display:none}
-  .pc-nav{display:flex;gap:32px;font-size:16px;font-weight:600}
+  .pc-nav{display:flex;align-items:center;gap:36px;font-size:16px;font-weight:600}
+  .pc-nav a:hover{color:#4B6418}
+  .pc-nav .nav-cta{margin-left:8px;padding:12px 24px;border-radius:9999px;background:#4B6418;color:#fff}
+  .pc-nav .nav-cta:hover{background:#3C5113;color:#fff}
+  section{scroll-margin-top:80px}
   .hero{height:calc(100svh - 72px);gap:72px}
   .hero h1{font-size:44px}
   .sub{font-size:20px;margin-top:16px}
@@ -130,7 +136,7 @@ footer p+p{margin-top:2px}
   .last{padding-bottom:120px}
   .last h2{font-size:36px;margin-bottom:32px}
   .last .btn{max-width:400px;margin:14px auto 0}
-  footer{padding-bottom:56px}
+  footer{padding:56px 40px 64px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -139,10 +145,10 @@ footer p+p{margin-top:2px}
 <div class="page">
   <header>
     <a class="logo" href="/">나무가 나뭇가지에게</a>
-    <nav class="pc-nav"><a href="/blog/">블로그</a><a href="#faq">자주 묻는 질문</a></nav>
+    <nav class="pc-nav" aria-label="주요 메뉴"><a href="#tree">기능</a><a href="#faq">자주 묻는 질문</a><a href="/blog/">블로그</a><a class="nav-cta" href="#download" data-store-link data-ios="{{APP_STORE_URL}}" data-android="{{PLAY_STORE_URL}}" data-ph-capture-attribute-cta="home_header_download">앱 다운로드</a></nav>
     <details>
       <summary aria-label="메뉴"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></summary>
-      <nav><a href="/blog/">블로그</a><a href="#faq">자주 묻는 질문</a></nav>
+      <nav><a href="#tree">기능</a><a href="#faq">자주 묻는 질문</a><a href="/blog/">블로그</a><a class="nav-cta" href="#download" data-store-link data-ios="{{APP_STORE_URL}}" data-android="{{PLAY_STORE_URL}}" data-ph-capture-attribute-cta="home_header_download">앱 다운로드</a></nav>
     </details>
   </header>
 
@@ -156,7 +162,7 @@ footer p+p{margin-top:2px}
     </div>
   </div>
 
-  <section class="demo">
+  <section class="demo" id="tree">
     <div class="text">
       <p class="tag">나무</p>
       <h2>이야기를 남겨요</h2>
@@ -176,7 +182,7 @@ footer p+p{margin-top:2px}
     </div>
   </section>
 
-  <section class="demo">
+  <section class="demo" id="branch">
     <div class="text">
       <p class="tag">나뭇가지</p>
       <h2>이야기를 읽어요</h2>
@@ -210,12 +216,12 @@ footer p+p{margin-top:2px}
   </section>
   </main>
 
-  <footer>
-    <nav class="foot-links"><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/delete-account/">계정 삭제 안내</a></nav>
-    <p>나무가 나뭇가지에게 · <a href="mailto:{{SITE_EMAIL}}">{{SITE_EMAIL}}</a></p>
-    <p>모멘토하우스 주식회사</p>
-  </footer>
 </div>
+<footer>
+  <nav class="foot-links"><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/delete-account/">계정 삭제 안내</a></nav>
+  <p>나무가 나뭇가지에게 · <a href="mailto:{{SITE_EMAIL}}">{{SITE_EMAIL}}</a></p>
+  <p>모멘토하우스 주식회사</p>
+  </footer>
 <script>
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelector('.wave').innerHTML = Array.from({length: 17}, (_, i) => `<i style="animation-delay:-${(i * 37 % 90) / 100}s"></i>`).join('');
@@ -263,9 +269,15 @@ for (const demo of document.querySelectorAll('.demo')) {
   }, {threshold: .4}).observe(phone);
 }
 
-// 폰에서는 해당 스토어 버튼 하나만
+// 메뉴를 누르면 펼친 메뉴는 닫는다
+document.querySelectorAll('header details nav a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false));
+
+// 폰에서는 해당 스토어 버튼 하나만, 상단 '앱 다운로드'는 그 스토어로 바로
 const os = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : null;
-if (os) document.querySelectorAll('[data-store]').forEach(a => a.dataset.store === os ? a.textContent = '앱 다운로드' : a.remove());
+if (os) {
+  document.querySelectorAll('[data-store]').forEach(a => a.dataset.store === os ? a.textContent = '앱 다운로드' : a.remove());
+  document.querySelectorAll('[data-store-link]').forEach(a => { a.href = a.dataset[os]; a.target = '_blank'; a.rel = 'noopener'; });
+}
 </script>
 </body>
 </html>
