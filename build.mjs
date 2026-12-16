@@ -100,7 +100,8 @@ async function expandIncludes(html, depth = 0) {
     const partial = await loadPartial(m[1]);
     html = html.replace(m[0], partial);
   }
-  if (INCLUDE_RE.test(html)) return await expandIncludes(html, depth + 1);
+  // search()는 lastIndex를 건드리지 않아, 파티셜 안의 파티셜도 펼쳐진다
+  if (html.search(INCLUDE_RE) !== -1) return await expandIncludes(html, depth + 1);
   return html;
 }
 

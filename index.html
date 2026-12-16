@@ -1,201 +1,271 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <!-- @include:head -->
-  <title>나무가 나뭇가지에게 — 부모님의 이야기를 목소리로</title>
-  <meta name="description" content="매일 도착하는 질문에 부모님이 목소리로 답하면, 글로 저장되어 가족에게 전해집니다. 몰랐던 부모님의 이야기를 오늘 처음 만나보세요.">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="나무가 나뭇가지에게">
-  <meta property="og:title" content="나무가 나뭇가지에게 — 부모님의 이야기를 목소리로">
-  <meta property="og:description" content="매일 하나의 질문에 목소리로 답하면 글로 저장되어 가족에게 전해집니다.">
-  <meta property="og:url" content="{{SITE_URL}}/">
-  <meta name="twitter:card" content="summary_large_image">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나무가 나뭇가지에게 — 말로 남기는 이야기</title>
+<meta name="description" content="글을 쓰지 않아도, 말로 남기실 수 있어요. 말로 들려주신 이야기는 글이 되고, 읽은 분은 꽃과 댓글로 마음을 전합니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나무가 나뭇가지에게">
+<meta property="og:title" content="나무가 나뭇가지에게 — 말로 남기는 이야기">
+<meta property="og:description" content="글을 쓰지 않아도, 말로 남기실 수 있어요. 말로 들려주신 이야기는 글이 되고, 읽은 분은 꽃과 댓글로 마음을 전합니다.">
+<meta property="og:url" content="{{SITE_URL}}/">
+<link rel="canonical" href="{{SITE_URL}}/">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
+<!-- @include:share-meta -->
+<!-- @include:posthog -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "나무가 나뭇가지에게", "operatingSystem": "iOS, Android", "applicationCategory": "LifestyleApplication", "url": "{{SITE_URL}}/", "downloadUrl": ["{{APP_STORE_URL}}", "{{PLAY_STORE_URL}}"], "description": "글을 쓰지 않아도, 말로 남기실 수 있어요. 말로 들려주신 이야기는 글이 되고, 읽은 분은 꽃과 댓글로 마음을 전합니다.", "publisher": {"@type": "Organization", "name": "모멘토하우스 주식회사"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "모멘토하우스 주식회사", "alternateName": "Momento House Co., Ltd.", "url": "{{SITE_URL}}/", "email": "{{SITE_EMAIL}}", "logo": "{{SITE_URL}}/images/apple-touch-icon.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "글을 못 쳐도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 말하면 글이 됩니다. 저장하기 전에 글을 확인하고 고칠 수 있어요."}}, {"@type": "Question", "name": "누가 볼 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "나만 보기, 가족에게만 공개, 모두에게 공개 중에서 고르실 수 있어요."}}, {"@type": "Question", "name": "가족은 어떻게 연결하나요?", "acceptedAnswer": {"@type": "Answer", "text": "앱에서 초대 링크를 보내고, 받은 분이 수락하면 연결됩니다. 링크는 7일 동안 쓸 수 있어요."}}, {"@type": "Question", "name": "목소리도 남나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 녹음은 글로 저장할 때까지만 보관합니다."}}, {"@type": "Question", "name": "질문에 꼭 답해야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 자유롭게 이야기하기와 질문을 보고 이야기하기 중에서 고르시면 됩니다."}}]}</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#fff;color:#2E2419;font-family:'Pretendard Variable',Pretendard,sans-serif;word-break:keep-all;line-height:1.5}
+.page{max-width:480px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+img{max-width:100%;height:auto}
+
+header{position:sticky;top:0;z-index:5;height:56px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 16px 0 20px}
+.logo{font:700 18px MaruBuri,serif}
+header summary{list-style:none;display:flex;padding:10px 0 10px 12px;cursor:pointer}
+header summary::-webkit-details-marker{display:none}
+header details nav{position:absolute;right:12px;top:52px;background:#fff;border:1px solid #DDDCD5;border-radius:16px;padding:6px 0;min-width:180px}
+header details nav a{display:block;padding:12px 20px;font-size:18px;font-weight:600}
+.pc-nav{display:none}
+
+.hero{height:calc(100svh - 56px);min-height:500px;display:flex;flex-direction:column;justify-content:center;gap:56px;text-align:center;padding:0 24px 40px}
+.hero h1{font:700 clamp(26px,7vw,30px)/1.55 MaruBuri,serif}
+.sub{margin-top:12px;font-size:16px;color:#5C5C5C}
+.village{display:flex;align-items:flex-end;justify-content:center;gap:1%;border-bottom:1px solid #cfcabb;padding-bottom:4px}
+.village img{width:16%}
+.village .house{width:22%}
+.village .fly{width:19%;transform:scaleX(-1);margin-bottom:26px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{translate:0 -12px}}
+
+section{padding:72px 20px 0;text-align:center}
+h2{font:700 28px MaruBuri,serif}
+.tag{color:#4B6418;font-weight:700;font-size:16px;margin-bottom:4px}
+.desc{margin-top:10px;font-size:17px;color:#5C5C5C;min-height:3em;transition:opacity .2s}
+.desc.swap{opacity:0}
+
+.steps{display:flex;justify-content:center;align-items:center;margin:16px 0 6px}
+.steps button{border:0;background:none;color:#b3ada2;font:400 15px MaruBuri,serif;padding:12px 13px;cursor:pointer}
+.steps button[aria-current=true]{color:#2E2419;font-weight:700;text-decoration:underline;text-underline-offset:7px}
+
+/* 폰 틀: 안쪽은 300x650 기준 */
+.phone{position:relative;flex:none;width:min(300px,86vw,calc((100svh - 160px)*.46));aspect-ratio:1206/2622;margin:0 auto;border-radius:36px;border:6px solid #2E2419;overflow:hidden;background:#fff;text-align:left;font-size:14px}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:translate .45s,opacity .45s,visibility .45s}
+.screen:not(.on){opacity:0;translate:40px 0;visibility:hidden}
+img.screen,video.screen{width:100%;height:100%;object-fit:cover;object-position:top}
+.scroll{flex:1;overflow-y:auto}
+.btn{display:block;text-align:center;border-radius:12px;padding:15px;font-weight:700;font-size:15px;background:#4B6418;color:#fff}
+.btn.line{background:#fff;color:#2E2419;border:1px solid #4B6418}
+
+.rec{align-items:center;padding:60px 18px 22px;text-align:center}
+.rec b{font-size:21px;margin-top:70px}
+.rec b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#4B6418;margin:0 7px 3px 0}
+.wave{display:flex;align-items:center;gap:4px;height:70px}
+.wave i{width:5px;height:46px;border-radius:3px;background:#4B6418;animation:wave .9s ease-in-out infinite}
+@keyframes wave{50%{transform:scaleY(.18)}}
+.wave-row{display:flex;align-items:center;gap:10px;margin-top:34px}
+.wave-row img{width:76px}
+.time{color:#5C5C5C;margin-top:14px}
+.rec .btn{width:100%;margin-top:10px}
+
+.arrive{align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.arrive b{font-size:21px}
+.arrive img{width:80%}
+.arrive.on img{animation:arrive 1.6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes arrive{from{translate:130% -80%;rotate:-18deg;scale:.5}}
+
+.faq{text-align:left}
+.faq-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+.faq h2{font-size:24px}
+.faq-head a{font-size:14px;color:#5C5C5C;white-space:nowrap;padding:10px 0 10px 8px}
+.faq details{border-top:1px solid #DDDCD5;padding:18px 0}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;font-size:18px;font-weight:700}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after,.faq-head a::after{content:'';flex:none;display:inline-block;width:8px;height:8px;border:solid #8a8275;border-width:1px 1px 0 0;rotate:45deg}
+.faq summary::after{margin-right:4px;transition:rotate .2s}
+.faq-head a::after{width:6px;height:6px;margin:0 4px 1px 6px}
+.faq details[open] summary::after{rotate:135deg}
+.faq details p{margin-top:8px;font-size:17px;color:#5C5C5C}
+
+.last{padding-bottom:64px}
+.last h2{margin-bottom:24px}
+.last .btn{padding:19px;font-size:20px;margin-top:12px;border-radius:16px}
+
+footer{padding:0 24px 40px;text-align:center;font-size:13px;color:#5C5C5C}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-bottom:10px}
+.foot-links a{padding:6px 0}
+footer p+p{margin-top:2px}
+
+/* PC: 설명과 폰 틀을 나란히 */
+@media (min-width:900px){
+  .page{max-width:1120px}
+  header{height:72px;padding:0 40px}
+  .logo{font-size:20px}
+  header details{display:none}
+  .pc-nav{display:flex;gap:32px;font-size:16px;font-weight:600}
+  .hero{height:calc(100svh - 72px);gap:72px}
+  .hero h1{font-size:44px}
+  .sub{font-size:20px;margin-top:16px}
+  .village{width:min(760px,100%);margin:0 auto}
+  section{padding:140px 40px 0}
+  .demo{display:flex;align-items:center;justify-content:center;gap:120px;text-align:left}
+  .demo:nth-of-type(even){flex-direction:row-reverse}
+  .demo .text{width:380px}
+  .demo h2{font-size:38px}
+  .tag{font-size:18px}
+  .desc{font-size:20px;margin-top:16px}
+  .steps{justify-content:flex-start;margin:28px 0 0 -13px}
+  .steps button{font-size:17px}
+  .phone{width:min(320px,calc((100svh - 160px)*.46));margin:0}
+  .faq{max-width:720px;margin:0 auto}
+  .faq h2{font-size:30px}
+  .last{padding-bottom:120px}
+  .last h2{font-size:36px;margin-bottom:32px}
+  .last .btn{max-width:400px;margin:14px auto 0}
+  footer{padding-bottom:56px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<div class="page">
+  <header>
+    <a class="logo" href="/">나무가 나뭇가지에게</a>
+    <nav class="pc-nav"><a href="/blog/">블로그</a><a href="#faq">자주 묻는 질문</a></nav>
+    <details>
+      <summary aria-label="메뉴"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></summary>
+      <nav><a href="/blog/">블로그</a><a href="#faq">자주 묻는 질문</a></nav>
+    </details>
+  </header>
 
-<!-- @include:header -->
+  <main>
+  <div class="hero">
+    <div><h1>이야기를 듣고 싶은<br>어르신이 있나요?</h1><p class="sub">글을 쓰지 않아도,<br>말로 남기실 수 있어요.</p></div>
+    <div class="village" aria-hidden="true">
+      <img fetchpriority="high" src="/images/home/tree-06.webp" width="384" height="480" alt=""><img fetchpriority="high" class="house" src="/images/home/house-04.webp" width="192" height="192" alt=""><img fetchpriority="high" src="/images/home/tree-02.webp" width="300" height="480" alt="">
+      <img fetchpriority="high" class="fly" src="/images/home/letter-bird-flying.webp" width="179" height="120" alt="">
+      <img fetchpriority="high" src="/images/home/tree-02-round.webp" width="400" height="417" alt=""><img fetchpriority="high" src="/images/home/tree-06.webp" width="384" height="480" alt="">
+    </div>
+  </div>
 
-<main>
-
-  <section class="hero">
-    <div class="container">
-      <div class="hero-grid">
-        <div>
-          <span class="hero-eyebrow animate-fade-up" style="animation-delay: 0.1s;">부모님의 이야기를 목소리로</span>
-          <h1 class="hero-title animate-fade-up" style="animation-delay: 0.2s;">나무가<br>나뭇가지에게</h1>
-          <p class="hero-lead animate-fade-up" style="animation-delay: 0.3s;">매일 하나의 질문이 부모님께 도착합니다. 목소리로 답하시면 글로 정리되어, 가족은 오늘 처음 만나는 이야기를 받습니다.</p>
-          <!-- @include:download-buttons -->
-          <p class="hero-note animate-fade-up" style="animation-delay: 0.5s;">Android는 곧 만나요</p>
-        </div>
-        <div>
-          <div class="hero-visual animate-fade-up" style="animation-delay: 0.6s;">
-            <!-- @image:hero.png,alt=나무가 나뭇가지에게 앱 이미지 -->
-            <div class="hero-float-card animate-float-subtle" role="note">
-              <p class="float-quote">&ldquo;뜻대로 되지 않은 일을 겪은 뒤에야 알게 된 것이 있나요?&rdquo;</p>
-              <span class="float-meta">오늘의 질문, 목소리로 답하기</span>
-            </div>
-          </div>
-        </div>
+  <section class="demo">
+    <div class="text">
+      <p class="tag">나무</p>
+      <h2>이야기를 남겨요</h2>
+      <p class="desc">무엇을 말할지 몰라도<br>괜찮아요</p>
+      <div class="steps"></div>
+    </div>
+    <div class="phone">
+      <img class="screen" src="/images/home/start.webp" width="506" height="1057" alt="이야기를 어떻게 시작할지 고르는 화면" data-cap="시작을 골라요" data-desc="무엇을 말할지 몰라도|괜찮아요" loading="lazy">
+      <div class="screen rec" data-cap="말로 들려줘요" data-desc="말로 들려주시면|글로 옮겨 드려요">
+        <b>듣는 중이에요</b><span>편하게 말씀해주세요.</span>
+        <div class="wave-row"><img src="/images/home/listen.webp" width="240" height="240" alt="" loading="lazy"><div class="wave" aria-hidden="true"></div></div>
+        <span class="time">00:00</span>
+        <div style="margin-top:auto;width:100%"><div class="btn">이야기 끝내기</div><div class="btn line">잠깐 쉬기</div></div>
       </div>
+      <img class="screen" src="/images/home/shot3.webp" width="506" height="1100" alt="공개 범위 고르는 화면" data-cap="보여줄 사람을 골라요" data-desc="누구에게 건넬지는|직접 정해요" loading="lazy">
+      <div class="screen arrive" data-cap="마음이 돌아와요" data-desc="들려주신 이야기를 누군가 읽고,|마음을 보내와요"><b>꽃이 도착했어요.</b><span>이야기를 읽은 분이 꽃을 보내셨어요.</span><img src="/images/home/flower-bird.webp" width="480" height="480" alt="꽃을 물고 날아오는 새" loading="lazy"></div>
     </div>
   </section>
 
-  <section class="section section-white reveal">
-    <div class="container">
-      <div class="section-head-center">
-        <span class="section-label">왜 만들었나요</span>
-        <h2 class="section-title">물어볼 사람은 있는데, 물어볼 계기가 없었습니다</h2>
-        <p class="section-lead">부모님은 살아온 시간이 길어질수록 들려줄 이야기가 많아지지만, 정작 그 이야기를 물어보는 사람은 줄어듭니다.<br><br>우리는 답을 찾지 못해 헤매면서도, 그 길을 먼저 지나온 사람이 곁에 있다는 사실을 자주 잊습니다.<br><br>사이가 멀어서가 아닙니다. 그저 이야기를 시작할 계기가 없었을 뿐입니다.<br><br>그래서 저희가 매일, 부모님께 건넬 질문 하나를 대신 준비합니다.</p>
+  <section class="demo">
+    <div class="text">
+      <p class="tag">나뭇가지</p>
+      <h2>이야기를 읽어요</h2>
+      <p class="desc">다른 세대의 이야기를 읽고<br>마음을 전해요</p>
+      <div class="steps"></div>
+    </div>
+    <div class="phone">
+      <video class="screen" src="/images/home/list.mp4" poster="/images/home/list.webp" muted playsinline loop preload="metadata" data-cap="이야기를 둘러봐요" data-desc="다른 세대의 이야기를 읽고|마음을 전해요" aria-label="이야기 목록을 넘겨 보는 화면 녹화"></video>
+      <div class="screen" data-cap="한 편을 읽어요" data-desc="오늘의 이야기도,|오래전 그날도" style="background:#FBFAF7">
+        <img src="/images/home/d-top.webp" width="600" height="187" alt="" style="width:100%" loading="lazy">
+        <div class="scroll"><img src="/images/home/d-body.webp" width="600" height="2070" alt="이야기 본문과 꽃, 댓글" style="width:100%;display:block" loading="lazy"></div>
       </div>
+      <img class="screen" src="/images/home/b3.webp" width="600" height="1304" alt="월별 책장 화면" data-cap="책장에 쌓여요" data-desc="이야기가 한 권씩|쌓여요" loading="lazy">
+      <video class="screen" src="/images/home/ask.mp4" poster="/images/home/ask.webp" muted playsinline loop preload="metadata" data-cap="궁금한 걸 물어봐요" data-desc="궁금한 것은|질문으로 보내 보세요" aria-label="나무에게 질문을 써서 보내는 화면 녹화"></video>
     </div>
   </section>
 
-  <section class="section section-sage reveal">
-    <div class="container">
-      <div class="section-head-center">
-        <span class="section-label">어떤 질문을 드리나요</span>
-        <h2 class="section-title">과거를 묻는 질문이 아니라, 지금 필요한 이야기를 꺼내는 질문</h2>
-        <p class="section-lead">어린 시절의 장면부터, 뜻대로 되지 않던 시기를 지나며 알게 된 것까지.<br>매일 하나씩, 대답하기 쉬운 질문부터 시작합니다.</p>
-      </div>
-      <div class="how-grid how-grid-3 how-grid-quotes">
-        <div class="how-card grounding-shadow">
-          <p class="float-quote">&ldquo;어릴 적 살던 집을 떠올리면 어떤 장면이 먼저 생각나세요?&rdquo;</p>
-        </div>
-        <div class="how-card grounding-shadow">
-          <p class="float-quote">&ldquo;일이 가장 잘 풀리던 시절, 하루는 어떻게 시작됐어요?&rdquo;</p>
-        </div>
-        <div class="how-card grounding-shadow">
-          <p class="float-quote">&ldquo;그 시기를 지나온 지금, 그때의 나에게 해주고 싶은 말이 있나요?&rdquo;</p>
-        </div>
-      </div>
-    </div>
+  <section class="faq" id="faq">
+    <div class="faq-head"><h2>자주 묻는 질문</h2><a href="/support/">도움말 전체보기</a></div>
+    <details><summary>글을 못 쳐도 되나요?</summary><p>네. 말하면 글이 됩니다. 저장하기 전에 글을 확인하고 고칠 수 있어요.</p></details>
+    <details><summary>누가 볼 수 있나요?</summary><p>나만 보기, 가족에게만 공개, 모두에게 공개 중에서 고르실 수 있어요.</p></details>
+    <details><summary>가족은 어떻게 연결하나요?</summary><p>앱에서 초대 링크를 보내고, 받은 분이 수락하면 연결됩니다. 링크는 7일 동안 쓸 수 있어요.</p></details>
+    <details><summary>목소리도 남나요?</summary><p>아니요. 녹음은 글로 저장할 때까지만 보관합니다.</p></details>
+    <details><summary>질문에 꼭 답해야 하나요?</summary><p>아니요. 자유롭게 이야기하기와 질문을 보고 이야기하기 중에서 고르시면 됩니다.</p></details>
   </section>
 
-  <section class="section section-sage reveal" id="how">
-    <div class="container">
-      <div class="section-head-center">
-        <span class="section-label">어떻게 작동하나요</span>
-        <h2 class="section-title">다섯 단계면 충분합니다</h2>
-        <p class="section-lead">복잡한 설정도, 어려운 조작도 없습니다. 질문에 답하는 것만으로 이야기가 쌓입니다.</p>
-      </div>
-      <div class="how-grid how-grid-5">
-        <div class="how-card grounding-shadow">
-          <span class="how-card-num" aria-hidden="true">01</span>
-          <span class="how-card-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </span>
-          <h3>질문 도착</h3>
-          <p>매일 대답하기 쉬운 질문 하나가 부모님께 도착합니다.</p>
-        </div>
-        <div class="how-card grounding-shadow">
-          <span class="how-card-num" aria-hidden="true">02</span>
-          <span class="how-card-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </span>
-          <h3>목소리 답변</h3>
-          <p>떠오르는 대로 목소리로 이야기하세요. 말씀하신 이야기를 듣고, 이어지는 질문을 몇 가지 더 여쭤봅니다. 언제든 마치실 수 있어요.</p>
-        </div>
-        <div class="how-card grounding-shadow">
-          <span class="how-card-num" aria-hidden="true">03</span>
-          <span class="how-card-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
-          </span>
-          <h3>글로 저장</h3>
-          <p>목소리는 자동으로 글이 되어 한 편의 이야기로 정리됩니다.</p>
-        </div>
-        <div class="how-card grounding-shadow">
-          <span class="how-card-num" aria-hidden="true">04</span>
-          <span class="how-card-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/><path d="M21 12a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3z"/><path d="M12 21a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3z"/><path d="M3 12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3z"/></svg>
-          </span>
-          <h3>꽃 반응</h3>
-          <p>가족이 꽃을 남겨 "잘 들었어요"라는 마음을 전합니다.</p>
-        </div>
-        <div class="how-card grounding-shadow">
-          <span class="how-card-num" aria-hidden="true">05</span>
-          <span class="how-card-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          </span>
-          <h3>마음이 도착</h3>
-          <p>가족이 남긴 꽃이 알림으로 부모님께 전해집니다. 내 이야기가 닿았다는 걸 아는 순간이에요.</p>
-        </div>
-      </div>
-    </div>
+  <section class="last" id="download">
+    <h2>앱을 받고, 듣고 싶은 분을<br>초대하세요</h2>
+    <a class="btn" data-store="ios" href="{{APP_STORE_URL}}" target="_blank" rel="noopener" data-ph-capture-attribute-cta="home_app_store">App Store에서 앱 다운로드</a>
+    <a class="btn" data-store="android" href="{{PLAY_STORE_URL}}" target="_blank" rel="noopener" data-ph-capture-attribute-cta="home_play_store">Google Play에서 앱 다운로드</a>
   </section>
+  </main>
 
-  <section class="section section-white section-duo reveal">
-    <div class="container">
-      <div class="section-head-center">
-        <span class="section-label">두 사람을 위한 서비스</span>
-        <h2 class="section-title">이야기를 남기는 사람과<br>이야기를 받는 사람</h2>
-      </div>
-      <div class="duo-stack">
-        <div class="duo-item">
-          <span class="value-badge">나뭇가지</span>
-          <h3>&ldquo;막막할 때 꺼내 읽는,<br>앞서 걸은 사람의 이야기&rdquo;</h3>
-          <p>기록된 이야기를 가족이 천천히 읽어요.</p>
-          <div class="duo-mockup">
-            <!-- @image:phone2.png,alt=가족이 정리된 이야기를 읽는 나뭇가지 화면 -->
-          </div>
-        </div>
-        <div class="duo-item">
-          <span class="value-badge">나무</span>
-          <h3>&ldquo;내 이야기가 아직<br>누군가에게 필요하다는 감각&rdquo;</h3>
-          <p>매일 도착하는 질문에 목소리로 답해요.</p>
-          <div class="duo-mockup">
-            <!-- @image:phone1.png,alt=부모님이 오늘의 질문에 목소리로 답하는 나무 화면 -->
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <footer>
+    <nav class="foot-links"><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/delete-account/">계정 삭제 안내</a></nav>
+    <p>나무가 나뭇가지에게 · <a href="mailto:{{SITE_EMAIL}}">{{SITE_EMAIL}}</a></p>
+    <p>모멘토하우스 주식회사</p>
+  </footer>
+</div>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelector('.wave').innerHTML = Array.from({length: 17}, (_, i) => `<i style="animation-delay:-${(i * 37 % 90) / 100}s"></i>`).join('');
 
-  <section class="section section-sage reveal" id="faq">
-    <div class="container">
-      <div class="section-head-center">
-        <span class="section-label">자주 묻는 질문</span>
-        <h2 class="section-title">궁금한 점이 있으신가요?</h2>
-      </div>
-      <div class="faq-list">
-        <details class="faq-item">
-          <summary>글을 못 쳐도 되나요?<span class="faq-toggle" aria-hidden="true">+</span></summary>
-          <div class="faq-body">네. 말하면 글이 됩니다. 저장하기 전에 글을 확인하고 고칠 수 있어요.</div>
-        </details>
-        <details class="faq-item">
-          <summary>누가 볼 수 있나요?<span class="faq-toggle" aria-hidden="true">+</span></summary>
-          <div class="faq-body">나만 보기, 가족에만 공개, 모두에게 공개에서 고르실 수 있어요.</div>
-        </details>
-        <details class="faq-item">
-          <summary>가족은 어떻게 연결하나요?<span class="faq-toggle" aria-hidden="true">+</span></summary>
-          <div class="faq-body">앱에서 초대 링크를 보내고, 받은 분이 수락하면 연결됩니다. 링크는 7일 동안 쓸 수 있어요.</div>
-        </details>
-        <details class="faq-item">
-          <summary>목소리도 남나요?<span class="faq-toggle" aria-hidden="true">+</span></summary>
-          <div class="faq-body">아니요. 녹음은 글로 저장할 때까지만 보관합니다.</div>
-        </details>
-        <details class="faq-item">
-          <summary>질문에 꼭 답해야 하나요?<span class="faq-toggle" aria-hidden="true">+</span></summary>
-          <div class="faq-body">아니요. 자유롭게 이야기하기와 질문을 보고 이야기하기 중에서 고르시면 됩니다.</div>
-        </details>
-      </div>
-    </div>
-  </section>
+// 단계 데모: 자동으로 넘기되, 폰 안을 만지거나 번호를 누르면 멈춘다
+for (const demo of document.querySelectorAll('.demo')) {
+  const phone = demo.querySelector('.phone'), screens = [...phone.children];
+  const nav = demo.querySelector('.steps'), desc = demo.querySelector('.desc');
+  let i = 0, timer, touched = false, visible = false;
+  const show = n => {
+    const prev = i;
+    i = n % screens.length;
+    // 단계마다 설명도 바꾼다 (화면과 같이 살짝 사라졌다 나타남)
+    const text = screens[i].dataset.desc;
+    if (text && (prev !== i || !desc.dataset.set)) {
+      desc.dataset.set = 1;
+      desc.classList.add('swap');
+      setTimeout(() => { desc.innerHTML = text.split('|').join('<br>'); desc.classList.remove('swap'); }, still ? 0 : 200);
+    }
+    screens.forEach((s, k) => s.classList.toggle('on', k === i));
+    [...nav.children].forEach((b, k) => b.setAttribute('aria-current', k === i));
+    screens.forEach((v, k) => {
+      if (v.tagName !== 'VIDEO') return;
+      if (k === i && visible && !still) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+      v.controls = still && k === i;
+    });
+  };
+  const stop = () => clearTimeout(timer);
+  // 영상 단계는 끝까지 보여준 뒤 넘긴다
+  const play = () => { stop(); if (!still && !touched) timer = setTimeout(() => { show(i + 1); play(); }, (screens[i].duration || 3.5) * 1000); };
+  const hold = () => { touched = true; stop(); };
+  screens.forEach((s, k) => {
+    const b = Object.assign(document.createElement('button'), {textContent: k + 1});
+    b.setAttribute('aria-label', s.dataset.cap);
+    b.onclick = () => { hold(); visible = true; show(k); };
+    nav.append(b);
+  });
+  phone.addEventListener('pointerdown', hold);
+  phone.addEventListener('wheel', hold, {passive: true});
+  show(0);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    show(i);
+    visible ? play() : stop();
+  }, {threshold: .4}).observe(phone);
+}
 
-  <section class="section section-white reveal">
-    <div class="container">
-      <div class="section-head-center">
-        <span class="section-label">우리가 만드는 것</span>
-        <h2 class="section-title">부모님의 이야기를 마지막으로 물어본 게 언제인가요?</h2>
-        <p class="section-lead">물어보는 순간, 부모님은 이야기할 자리를 얻고 나는 앞서 걸은 사람의 답을 얻습니다.<br>나무가 나뭇가지에게가 매일 그 질문을 대신 건넵니다.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- @include:cta-notify -->
-
-</main>
-
-<!-- @include:footer -->
-
+// 폰에서는 해당 스토어 버튼 하나만
+const os = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : null;
+if (os) document.querySelectorAll('[data-store]').forEach(a => a.dataset.store === os ? a.textContent = '앱 다운로드' : a.remove());
+</script>
 </body>
 </html>
