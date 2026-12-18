@@ -6,7 +6,8 @@
   DISCORD_BOT_TOKEN, DISCORD_BLOG_CHANNEL_ID
 """
 import datetime as dt
-import json, os, re, subprocess, sys, urllib.parse, urllib.request
+import json
+import os, os, re, subprocess, sys, urllib.parse, urllib.request
 
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
@@ -30,8 +31,18 @@ def query(tok, start, end, dims=None, limit=25):
         body['dimensions'] = dims
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
         'Authorization': f'Bearer {tok}', 'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r).get('rows', [])
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r).get('rows', [])
+    except urllib.error.HTTPError as e:
+        # 구글이 알려 준 이유를 그대로 남긴다 (권한, API 꺼짐 등)
+        print('서치콘솔 오류:', e.code, e.read().decode(errors='replace')[:800])
+        try:
+            info = json.loads(os.environ.get('GSC_SERVICE_ACCOUNT_JSON', '{}'))
+            print('서비스 계정:', info.get('client_email'), '/ 프로젝트:', info.get('project_id'))
+        except Exception:
+            pass
+        raise
 
 
 def totals(rows):
