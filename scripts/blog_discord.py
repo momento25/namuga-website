@@ -40,8 +40,8 @@ def section(body, title):
 
 
 def main():
-    token = os.environ.get('DISCORD_BOT_TOKEN')
-    channel = os.environ.get('DISCORD_BLOG_CHANNEL_ID')
+    token = (os.environ.get('DISCORD_BOT_TOKEN') or '').strip()
+    channel = (os.environ.get('DISCORD_BLOG_CHANNEL_ID') or '').strip()
     if not token or not channel:
         print('디스코드 봇 설정이 없어 알림을 건너뜀')
         return
@@ -65,7 +65,7 @@ def main():
         links.append({'type': 2, 'style': 5, 'label': '미리보기', 'url': f'{preview}/blog/{slug}/' if slug else f'{preview}/blog/'})
     links.append({'type': 2, 'style': 5, 'label': 'PR 보기', 'url': pr['html_url']})
 
-    if ACTION == 'opened':
+    if ACTION in ('opened', 'reopened'):
         heading = '새 블로그 초안이 도착했어요' if slug else '블로그 변경이 올라왔어요'
     else:
         heading = '블로그 초안이 수정됐어요'

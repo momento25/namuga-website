@@ -17,7 +17,7 @@ const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 function verify(raw, signature, timestamp) {
   try {
     const key = crypto.createPublicKey({
-      key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(process.env.DISCORD_PUBLIC_KEY || '', 'hex')]),
+      key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from((process.env.DISCORD_PUBLIC_KEY || '').trim(), 'hex')]),
       format: 'der',
       type: 'spki',
     });
@@ -34,7 +34,7 @@ async function gh(path, opts = {}) {
   const res = await fetch(`https://api.github.com${path}`, {
     ...opts,
     headers: {
-      Authorization: `Bearer ${process.env.BLOG_GITHUB_TOKEN}`,
+      Authorization: `Bearer ${(process.env.BLOG_GITHUB_TOKEN || '').trim()}`,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
       'Content-Type': 'application/json',
