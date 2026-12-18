@@ -889,7 +889,7 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
   font-size: 0.9em;
 }
 
-.article-cta { margin-top: 64px; }
+.article-cta { margin-top: 32px; }
 
 /* =========================================================
    Legacy content (privacy / terms / support body)
@@ -1280,3 +1280,7 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 .related a { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; text-decoration: none; color: inherit; }
 .related-title { font-size: 17px; font-weight: 600; line-height: 1.5; }
 .related a:hover .related-title { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 글 끝 참고 자료: 앱 받기 아래로 */
+.article-refs { margin-top: 48px; font-size: 15px; }
+.article-refs h2, .article-refs h3 { margin-top: 0; }
