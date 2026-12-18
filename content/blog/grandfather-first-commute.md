@@ -9,6 +9,9 @@ keywords:
   - 할아버지 이야기
   - 할아버지 젊은 시절
   - 가족 인터뷰 질문
+branch: 그 시절 이야기
+thumbnail: blog/grandfather-first-commute-card.webp
+og_image: blog/grandfather-first-commute-og.jpg
 ---
 
 오래된 사진 속 할아버지는 어깨를 세우고 서 있습니다. 양복은 품이 넉넉하고, 구두 앞코는 유난히 반짝입니다. 사진을 찍는 사람을 똑바로 보지 못한 눈. 우리는 그 얼굴을 “젊었을 때 사진”이라고 부르지만, 그날 아침 할아버지가 어디로 가고 있었는지는 잘 모릅니다.

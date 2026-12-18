@@ -8,7 +8,9 @@ keywords:
   - 기록
   - 부모님
   - 에세이
-thumbnail: blog-2.webp
+branch: 기억 남기기
+thumbnail: blog/why-record-now-card.webp
+og_image: blog/why-record-now-og.jpg
 ---
 
 부모님의 이야기를 남겨야겠다고 생각한 순간이 몇 번 있었을 겁니다. 명절 밥상 앞에서, 병원 로비의 낮은 조명 아래에서, 오래된 앨범을 우연히 넘겨보다가. 그리고 그때마다 우리는 어렴풋이 다짐합니다. “다음에 여쭤봐야지.” 이상하게도 그 ‘다음’은 좀처럼 오지 않습니다.

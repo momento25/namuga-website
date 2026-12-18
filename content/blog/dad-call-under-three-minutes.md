@@ -9,6 +9,9 @@ keywords:
   - 아빠랑 대화
   - 부모님과 대화
   - 가족 대화 질문
+branch: 부모님과 대화
+thumbnail: blog/dad-call-under-three-minutes-card.webp
+og_image: blog/dad-call-under-three-minutes-og.jpg
 ---
 
 아빠와의 통화는 이상하게 빨리 끝납니다. 전화를 걸기 전에는 몇 가지 할 말이 있었던 것 같은데, 막상 연결되면 “밥 먹었냐”, “일은 괜찮냐”, “몸 조심해라”를 지나 금방 조용해집니다. 화면에 뜬 통화 시간은 2분 47초. 끊고 나서야 조금 아쉽습니다.
