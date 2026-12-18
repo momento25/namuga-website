@@ -278,7 +278,12 @@ function postHeroHtml(post) {
   if (!file || !existsSync(file)) return '';
   const size = readImageSize(file);
   const wh = size ? ` width="${size[0]}" height="${size[1]}"` : '';
-  return `<figure class="article-hero"><img src="{{ROOT}}images/${post.image}" alt="${escapeHtml(post.imageAlt || post.title)}"${wh}><figcaption>AI로 만든 이미지</figcaption></figure>`;
+  // 휴대폰용 작은 이미지(-800)가 있으면 화면 폭에 맞춰 고르게 한다
+  const small = post.image.replace(/\.webp$/, '-800.webp');
+  const srcset = existsSync(path.join(IMAGES_DIR, small)) && size
+    ? ` srcset="{{ROOT}}images/${small} 800w, {{ROOT}}images/${post.image} ${size[0]}w" sizes="(max-width: 760px) 100vw, 720px"`
+    : '';
+  return `<figure class="article-hero"><img src="{{ROOT}}images/${post.image}"${srcset} alt="${escapeHtml(post.imageAlt || post.title)}"${wh} fetchpriority="high"><figcaption>AI로 만든 이미지</figcaption></figure>`;
 }
 
 function topicChip(post) {
@@ -294,7 +299,6 @@ function postCardHtml(p) {
       </a>
       <div class="post-card-body">
         <div class="post-card-meta">
-          ${topicChip(p)}
           <span class="post-date">${escapeHtml(formatDate(p.date))}</span>
         </div>
         <h2><a href="{{ROOT}}blog/${escapeHtml(p.slug)}/">${escapeHtml(p.title)}</a></h2>
