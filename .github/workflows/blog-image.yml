@@ -50,7 +50,7 @@ jobs:
           git push
           SHA=$(git rev-parse HEAD)
           BODY="**대표 이미지를 만들었어요** (AI로 만든 이미지)"
-          while IFS='|' read -r file title model; do
+          while IFS='|' read -r file title model || [ -n "$file" ]; do
             BODY="$BODY
 
           ${title} · ${model}
