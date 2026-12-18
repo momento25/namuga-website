@@ -66,10 +66,12 @@ def main():
             continue
         raw, model = generate(f'{scene}\n\n{STYLE}')
         im = Image.open(io.BytesIO(raw)).convert('RGB')
-        if im.width > 1600:
-            im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
+        if im.width > 1280:
+            im = im.resize((1280, round(im.height * 1280 / im.width)), Image.LANCZOS)
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        im.save(out, 'WEBP', quality=82)
+        im.save(out, 'WEBP', quality=80)
+        # 휴대폰용 작은 이미지
+        im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS).save(out.replace('.webp', '-800.webp'), 'WEBP', quality=78)
         open(stamp, 'w', encoding='utf-8').write(scene + '\n')
         print(f'made {out} with {model}')
         done.append(f'{out}|{fm.get("title", "")}|{model}')

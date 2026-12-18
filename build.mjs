@@ -158,6 +158,17 @@ async function buildSourceHtml() {
 // Blog
 // -----------------------------------------------------------------
 
+// 블로그 갈래 (docs/blog/문체가이드.md 와 같은 목록)
+const TOPICS = [
+  { name: '부모님과 대화', slug: 'parents-talk', desc: '부모님과 더 이야기하고 싶을 때. 대화를 여는 질문과 실제로 오간 이야기를 모았습니다.' },
+  { name: '기억 남기기', slug: 'keeping-memories', desc: '사진, 목소리, 이야기처럼 가족의 기억을 남기고 정리하는 방법을 모았습니다.' },
+  { name: '어르신 디지털 생활', slug: 'senior-digital', desc: '부모님 휴대폰 설정부터 카카오톡까지, 어르신의 디지털 생활을 돕는 방법을 모았습니다.' },
+  { name: '그 시절 이야기', slug: 'those-days', desc: '첫 월급, 첫 출근, 동네 잔치. 어르신들이 지나온 그 시절의 장면을 모았습니다.' },
+  { name: '시니어 활동', slug: 'senior-activities', desc: '복지관 프로그램, 이야기 모임처럼 어르신이 함께할 수 있는 활동을 모았습니다.' },
+  { name: '회상과 마음', slug: 'reminiscence', desc: '옛날 이야기를 하고 듣는 일이 마음에 무엇을 남기는지, 연구와 함께 정리했습니다.' },
+];
+const topicOf = (post) => TOPICS.find((t) => t.name === post.branch) || null;
+
 async function loadPosts() {
   if (!existsSync(BLOG_SRC)) return [];
   const files = (await fs.readdir(BLOG_SRC)).filter((f) => f.endsWith('.md'));
@@ -172,6 +183,7 @@ async function loadPosts() {
       description: data.description || '',
       date: data.date || '',
       category: data.category || 'essay',
+      branch: data.branch || '',
       keywords: data.keywords || [],
       thumbnail: data.thumbnail || null,
       ogImage: data.og_image || null,
@@ -266,13 +278,21 @@ function postHeroHtml(post) {
   if (!file || !existsSync(file)) return '';
   const size = readImageSize(file);
   const wh = size ? ` width="${size[0]}" height="${size[1]}"` : '';
-  return `<figure class="article-hero"><img src="{{ROOT}}images/${post.image}" alt="${escapeHtml(post.imageAlt || post.title)}"${wh}><figcaption>AI로 만든 이미지</figcaption></figure>`;
+  // 휴대폰용 작은 이미지(-800)가 있으면 화면 폭에 맞춰 고르게 한다
+  const small = post.image.replace(/\.webp$/, '-800.webp');
+  const srcset = existsSync(path.join(IMAGES_DIR, small)) && size
+    ? ` srcset="{{ROOT}}images/${small} 800w, {{ROOT}}images/${post.image} ${size[0]}w" sizes="(max-width: 760px) 100vw, 720px"`
+    : '';
+  return `<figure class="article-hero"><img src="{{ROOT}}images/${post.image}"${srcset} alt="${escapeHtml(post.imageAlt || post.title)}"${wh} fetchpriority="high"><figcaption>AI로 만든 이미지</figcaption></figure>`;
 }
 
-async function buildBlogIndex(posts) {
-  const cards = posts
-    .map(
-      (p) => `
+function topicChip(post) {
+  const t = topicOf(post);
+  return t ? `<a class="topic-chip" href="{{ROOT}}blog/topic/${t.slug}/">${escapeHtml(t.name)}</a>` : '';
+}
+
+function postCardHtml(p) {
+  return `
     <article class="post-card">
       <a class="post-card-thumb" href="{{ROOT}}blog/${escapeHtml(p.slug)}/" aria-hidden="true" tabindex="-1">
         ${postThumbHtml(p)}
@@ -285,9 +305,20 @@ async function buildBlogIndex(posts) {
         <p>${escapeHtml(p.description)}</p>
         <a class="post-read" href="{{ROOT}}blog/${escapeHtml(p.slug)}/">이야기 읽기 <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-    </article>`,
-    )
-    .join('\n');
+    </article>`;
+}
+
+function topicNavHtml(posts, current = '') {
+  const used = TOPICS.filter((t) => posts.some((p) => p.branch === t.name));
+  if (!used.length) return '';
+  const all = `<a class="topic-chip${current ? '' : ' is-active'}" href="{{ROOT}}blog/">전체</a>`;
+  return `<nav class="topic-nav" aria-label="블로그 갈래">${all}${used
+    .map((t) => `<a class="topic-chip${t.slug === current ? ' is-active' : ''}" href="{{ROOT}}blog/topic/${t.slug}/">${escapeHtml(t.name)}</a>`)
+    .join('')}</nav>`;
+}
+
+async function buildBlogIndex(posts) {
+  const cards = posts.map(postCardHtml).join('\n');
 
   const body = `
 <main class="page-blog">
@@ -296,6 +327,7 @@ async function buildBlogIndex(posts) {
       <span class="section-label">블로그</span>
       <h1>듣고 싶은 이야기가 있다면</h1>
       <p class="section-lead">부모님께, 할머니 할아버지께, 혹은 처음 만난 어르신께. 이야기를 묻고 듣는 법에 대한 글을 모았습니다.</p>
+      ${topicNavHtml(posts)}
     </div>
   </section>
   <section>
@@ -317,7 +349,72 @@ async function buildBlogIndex(posts) {
   });
 }
 
-async function buildBlogPost(post) {
+async function buildTopicPage(topic, posts) {
+  const list = posts.filter((p) => p.branch === topic.name);
+  if (!list.length) return false;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${topic.name} — ${site.name} 블로그`,
+    description: topic.desc,
+    url: `${site.url}/blog/topic/${topic.slug}/`,
+    hasPart: list.map((p) => ({ '@type': 'Article', headline: p.title, url: `${site.url}/blog/${p.slug}/` })),
+  };
+  const body = `
+<main class="page-blog">
+  <section class="blog-hero">
+    <div class="container">
+      <span class="section-label">블로그 · 갈래</span>
+      <h1>${escapeHtml(topic.name)}</h1>
+      <p class="section-lead">${escapeHtml(topic.desc)}</p>
+      ${topicNavHtml(posts, topic.slug)}
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div class="blog-grid">
+        ${list.map(postCardHtml).join('\n')}
+      </div>
+    </div>
+  </section>
+</main>
+`;
+  await renderPage({
+    dest: `blog/topic/${topic.slug}/index.html`,
+    title: `${topic.name} — 나무가 나뭇가지에게 블로그`,
+    description: topic.desc,
+    canonical: `${site.url}/blog/topic/${topic.slug}/`,
+    bodyHtml: body,
+    extraHead: `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`,
+  });
+  return true;
+}
+
+// 같은 갈래 글 먼저, 모자라면 최신 글로 채워 3편
+function relatedPosts(post, posts) {
+  const others = posts.filter((p) => p.slug !== post.slug);
+  const same = others.filter((p) => post.branch && p.branch === post.branch);
+  const rest = others.filter((p) => !same.includes(p));
+  return [...same, ...rest].slice(0, 3);
+}
+
+function relatedHtml(post, posts) {
+  const list = relatedPosts(post, posts);
+  if (!list.length) return '';
+  return `
+      <section class="related" aria-labelledby="related-title">
+        <h2 id="related-title">같이 읽으면 좋은 글</h2>
+        <ul>
+          ${list
+            .map(
+              (p) => `<li><a href="{{ROOT}}blog/${escapeHtml(p.slug)}/"><span class="related-topic">${escapeHtml(p.branch || '블로그')}</span><span class="related-title">${escapeHtml(p.title)}</span></a></li>`,
+            )
+            .join('\n          ')}
+        </ul>
+      </section>`;
+}
+
+async function buildBlogPost(post, posts = []) {
   const html = marked.parse(post.content);
   const minutes = readMinutes(post.content);
 
@@ -331,6 +428,17 @@ async function buildBlogPost(post) {
     publisher: { '@type': 'Organization', name: site.name },
     mainEntityOfPage: `${site.url}/blog/${post.slug}/`,
     keywords: (post.keywords || []).join(', '),
+    ...(post.ogImage ? { image: `${site.url}/images/${post.ogImage}` } : {}),
+  };
+  const topic = topicOf(post);
+  const crumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '블로그', item: `${site.url}/blog/` },
+      ...(topic ? [{ '@type': 'ListItem', position: 2, name: topic.name, item: `${site.url}/blog/topic/${topic.slug}/` }] : []),
+      { '@type': 'ListItem', position: topic ? 3 : 2, name: post.title, item: `${site.url}/blog/${post.slug}/` },
+    ],
   };
 
   const body = `
@@ -339,6 +447,7 @@ async function buildBlogPost(post) {
     <div class="container-narrow">
       <a class="article-back" href="{{ROOT}}blog/">← 블로그로 돌아가기</a>
       <div class="article-meta">
+        ${topicChip(post)}
         <span>${escapeHtml(formatDate(post.date))}</span>
         <span aria-hidden="true">·</span>
         <span>${minutes}분 읽기</span>
@@ -348,6 +457,7 @@ async function buildBlogPost(post) {
       <div class="article-body">
         ${html}
       </div>
+      ${relatedHtml(post, posts)}
       <div class="article-cta">
         <!-- @include:cta-download -->
       </div>
@@ -360,6 +470,7 @@ async function buildBlogPost(post) {
   <meta property="article:published_time" content="${escapeHtml(post.date)}">
   ${(post.keywords || []).map((k) => `<meta property="article:tag" content="${escapeHtml(k)}">`).join('\n')}
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  <script type="application/ld+json">${JSON.stringify(crumbs)}</script>
   `;
 
   await renderPage({
@@ -386,6 +497,10 @@ async function writeSitemap(posts) {
     { loc: `${site.url}/delete-account/`, priority: '0.4' },
     { loc: `${site.url}/privacy/`, priority: '0.4' },
     { loc: `${site.url}/terms/`, priority: '0.4' },
+    ...TOPICS.filter((t) => posts.some((p) => p.branch === t.name)).map((t) => ({
+      loc: `${site.url}/blog/topic/${t.slug}/`,
+      priority: '0.6',
+    })),
     ...posts.map((p) => ({
       loc: `${site.url}/blog/${p.slug}/`,
       lastmod: typeof p.date === 'string' ? p.date : p.date.toISOString().slice(0, 10),
@@ -415,6 +530,41 @@ Allow: /
 Sitemap: ${site.url}/sitemap.xml
 `;
   await fs.writeFile(path.join(DIST, 'robots.txt'), txt);
+}
+
+async function writeLlms(posts) {
+  const topics = TOPICS.filter((t) => posts.some((p) => p.branch === t.name));
+  const txt = `# ${site.name}
+
+> 어르신이 말로 들려준 이야기가 글이 되어 다음 세대에게 닿는 앱. 이야기를 남기는 사람은 '나무', 읽고 꽃과 댓글로 마음을 전하는 사람은 '나뭇가지'라고 부른다. iOS와 Android 앱으로 제공되며 운영사는 모멘토하우스 주식회사다.
+
+- 말로 이야기하면 글로 옮겨진다. 타자를 치지 않아도 된다. 녹음 파일은 글을 저장할 때 지워진다.
+- 이야기 방식은 '자유롭게 이야기하기'와 '질문을 보고 이야기하기' 중에서 고른다.
+- 공개 범위는 이야기마다 '나만 보기', '가족에게만 공개', '모두에게 공개' 중에서 고른다.
+- 가족은 초대 링크(7일 동안 유효)로 연결한다. 가족이 아닌 나무의 이야기도 읽고 팔로우할 수 있다.
+- 자서전 앱이 아니며, 건강 효과를 약속하지 않는다.
+
+## 주요 페이지
+
+- [홈](${site.url}/): 앱 소개와 다운로드
+- [도움말](${site.url}/support/): 나무·나뭇가지 사용법, 계정과 개인정보
+- [블로그](${site.url}/blog/): 어르신의 이야기와 기억에 관한 글
+- [개인정보처리방침](${site.url}/privacy/)
+- [이용약관](${site.url}/terms/)
+
+## 블로그 갈래
+
+${topics.map((t) => `- [${t.name}](${site.url}/blog/topic/${t.slug}/): ${t.desc}`).join('\n')}
+
+## 블로그 글
+
+${posts.map((p) => `- [${p.title}](${site.url}/blog/${p.slug}/): ${p.description}`).join('\n')}
+
+## 문의
+
+contact@namuga.app
+`;
+  await fs.writeFile(path.join(DIST, 'llms.txt'), txt);
 }
 
 async function writeRss(posts) {
@@ -466,13 +616,16 @@ async function main() {
   console.log('▸ Building blog');
   const posts = await loadPosts();
   await buildBlogIndex(posts);
-  for (const p of posts) await buildBlogPost(p);
-  console.log(`  ${posts.length} post(s) built`);
+  for (const p of posts) await buildBlogPost(p, posts);
+  let topicCount = 0;
+  for (const t of TOPICS) if (await buildTopicPage(t, posts)) topicCount++;
+  console.log(`  ${posts.length} post(s), ${topicCount} topic page(s) built`);
 
   console.log('▸ Writing sitemap.xml, robots.txt, rss.xml');
   await writeSitemap(posts);
   await writeRobots();
   await writeRss(posts);
+  await writeLlms(posts);
 
   console.log('✓ Build complete → dist/');
 }

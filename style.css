@@ -1271,3 +1271,25 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
   margin-bottom: 48px;
   line-height: 1.8;
 }
+
+/* 블로그 갈래 */
+.topic-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.topic-chip {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 4px 14px;
+  border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface);
+  font-size: 14px; font-weight: 600; color: var(--color-primary); text-decoration: none; white-space: nowrap;
+}
+.topic-nav .topic-chip { min-height: 44px; padding: 8px 16px; font-size: 15px; }
+.topic-chip:hover { border-color: var(--color-primary); }
+.topic-chip.is-active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.post-card-meta, .article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* 같이 읽으면 좋은 글 */
+.related { margin: 56px 0 8px; padding-top: 28px; border-top: 1px solid var(--color-border); }
+.related h2 { font-size: 20px; margin: 0 0 14px; }
+.related ul { list-style: none; margin: 0; padding: 0; }
+.related li + li { border-top: 1px solid var(--color-border); }
+.related a { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; text-decoration: none; color: inherit; }
+.related-topic { font-size: 13px; font-weight: 600; color: var(--color-primary); }
+.related-title { font-size: 17px; font-weight: 600; line-height: 1.5; }
+.related a:hover .related-title { text-decoration: underline; text-underline-offset: 3px; }
