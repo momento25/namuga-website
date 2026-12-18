@@ -1284,3 +1284,22 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 /* 글 끝 참고 자료: 앱 받기 아래로 */
 .article-refs { margin-top: 48px; font-size: 15px; }
 .article-refs h2, .article-refs h3 { margin-top: 0; }
+
+/* 글 끝 앱 소개 + 앱 받기 상자 */
+.app-note {
+  margin: 56px 0 8px;
+  padding: 28px 24px 24px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+.app-note h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.4; }
+.app-note p { margin: 0 0 20px; line-height: 1.8; color: var(--color-text-muted); }
+.app-note .app-name { color: var(--color-text); }
+.app-note .download-buttons { justify-content: flex-start; }
+.app-name {
+  background: linear-gradient(transparent 58%, rgba(166, 190, 98, 0.45) 58%);
+  color: inherit;
+  font-weight: 700;
+  padding: 0 2px;
+}
