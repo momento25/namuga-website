@@ -174,6 +174,9 @@ async function loadPosts() {
       category: data.category || 'essay',
       keywords: data.keywords || [],
       thumbnail: data.thumbnail || null,
+      ogImage: data.og_image || null,
+      image: data.image || null,
+      imageAlt: data.image_alt || '',
       content,
     });
   }
@@ -193,7 +196,7 @@ function formatDate(iso) {
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
-async function renderPage({ dest, title, description, bodyHtml, extraHead = '', canonical, ogType = 'website' }) {
+async function renderPage({ dest, title, description, bodyHtml, extraHead = '', canonical, ogType = 'website', ogImage = null }) {
   const root = relRoot(dest);
   const template = `<!DOCTYPE html>
 <html lang="ko">
@@ -222,6 +225,11 @@ ${bodyHtml}
   let html = await expandIncludes(template);
   html = applyVars(html, root);
   html = expandImages(html, { root });
+  // 글마다 공유 이미지가 있으면 공통 og.jpg 대신 쓴다
+  if (ogImage && existsSync(path.join(IMAGES_DIR, ogImage))) {
+    html = html.replaceAll(`${site.url}/images/og.jpg`, `${site.url}/images/${ogImage}`);
+    html = html.replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${escapeHtml(title)}$2`);
+  }
   const outPath = path.join(DIST, dest);
   await ensureDir(path.dirname(outPath));
   await fs.writeFile(outPath, html);
@@ -250,6 +258,15 @@ function postThumbHtml(post) {
     return `<img src="{{ROOT}}images/${post.thumbnail}" alt="${escapeHtml(post.title)}"${wh} loading="lazy">`;
   }
   return `<div class="image-placeholder" role="img" aria-label="${escapeHtml(post.title)}"><span aria-hidden="true">🌿</span></div>`;
+}
+
+// 본문 대표 이미지 (AI 생성). 파일이 아직 없으면 넣지 않는다
+function postHeroHtml(post) {
+  const file = post.image && path.join(IMAGES_DIR, post.image);
+  if (!file || !existsSync(file)) return '';
+  const size = readImageSize(file);
+  const wh = size ? ` width="${size[0]}" height="${size[1]}"` : '';
+  return `<figure class="article-hero"><img src="{{ROOT}}images/${post.image}" alt="${escapeHtml(post.imageAlt || post.title)}"${wh}><figcaption>AI로 만든 이미지</figcaption></figure>`;
 }
 
 async function buildBlogIndex(posts) {
@@ -327,6 +344,7 @@ async function buildBlogPost(post) {
         <span>${minutes}분 읽기</span>
       </div>
       <h1>${escapeHtml(post.title)}</h1>
+      ${postHeroHtml(post)}
       <div class="article-body">
         ${html}
       </div>
@@ -350,6 +368,7 @@ async function buildBlogPost(post) {
     description: post.description,
     canonical: `${site.url}/blog/${post.slug}/`,
     ogType: 'article',
+    ogImage: post.ogImage,
     bodyHtml: body,
     extraHead,
   });

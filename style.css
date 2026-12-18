@@ -1255,3 +1255,8 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 .help-text a { font-weight: 600; }
 .help-section .doc-links { margin-top: 20px; }
 @media (min-width: 768px) { .help-title { font-size: 30px; } }
+
+/* 블로그 본문 대표 이미지 */
+.article-hero { margin: 8px 0 32px; }
+.article-hero img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.article-hero figcaption { margin-top: 8px; font-size: 13px; color: var(--color-text-muted); }
