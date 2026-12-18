@@ -48,8 +48,9 @@ def main():
 
     pr = gh(f'/repos/{REPO}/pulls/{PR}')
     sha = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or pr['head']['sha']
-    branch = pr['head']['ref']
-    slug = re.sub(r'^blog/\d{4}-\d{2}-\d{2}-', '', branch)
+    files = gh(f'/repos/{REPO}/pulls/{PR}/files?per_page=100')
+    added = [f['filename'] for f in files if f['status'] == 'added' and re.fullmatch(r'content/blog/[^/]+\.md', f['filename'])]
+    slug = added[0][len('content/blog/'):-3] if len(added) == 1 else ''
     title = re.sub(r'^\[블로그 초안\]\s*', '', pr['title'])
     body = pr.get('body') or ''
 
@@ -61,11 +62,11 @@ def main():
     preview = preview_url(sha)
     links = []
     if preview:
-        links.append({'type': 2, 'style': 5, 'label': '미리보기', 'url': f'{preview}/blog/{slug}/'})
+        links.append({'type': 2, 'style': 5, 'label': '미리보기', 'url': f'{preview}/blog/{slug}/' if slug else f'{preview}/blog/'})
     links.append({'type': 2, 'style': 5, 'label': 'PR 보기', 'url': pr['html_url']})
 
     if ACTION == 'opened':
-        heading = '새 블로그 초안이 도착했어요'
+        heading = '새 블로그 초안이 도착했어요' if slug else '블로그 변경이 올라왔어요'
     else:
         heading = '블로그 초안이 수정됐어요'
 
@@ -78,7 +79,7 @@ def main():
     if check:
         embed['fields'] = [{'name': '확인이 필요한 것', 'value': check[:1000]}]
     hero = f'images/blog/{slug}-hero.webp'
-    if os.path.exists(hero):
+    if slug and os.path.exists(hero):
         embed['image'] = {'url': f'https://raw.githubusercontent.com/{REPO}/{sha}/{hero}'}
 
     payload = {

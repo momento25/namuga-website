@@ -77,9 +77,10 @@ async function publish(i, number) {
   try {
     const pr = await gh(`/repos/${REPO}/pulls/${number}`);
     if (!pr.ok) throw new Error(`PR #${number}을 찾지 못했어요 (${pr.status})`);
-    const branch = pr.body.head.ref;
-    const slug = branch.replace(/^blog\/\d{4}-\d{2}-\d{2}-/, '');
-    const url = `${SITE}/blog/${slug}/`;
+    // 이 PR에서 새로 추가된 글이 하나면 그 글 주소, 아니면 블로그 목록 주소
+    const files = await gh(`/repos/${REPO}/pulls/${number}/files?per_page=100`);
+    const added = (files.ok ? files.body : []).filter((f) => f.status === 'added' && /^content\/blog\/[^/]+\.md$/.test(f.filename));
+    const url = added.length === 1 ? `${SITE}/blog/${added[0].filename.slice(13, -3)}/` : `${SITE}/blog/`;
 
     if (pr.body.merged) {
       await editOriginal(i, { components: buttonsWith(i.message, '이미 발행됨 ✓', 3) });
