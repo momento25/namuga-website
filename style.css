@@ -1260,3 +1260,14 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; line-height: 1.25
 .article-hero { margin: 8px 0 32px; }
 .article-hero img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .article-hero figcaption { margin-top: 8px; font-size: 13px; color: var(--color-text-muted); }
+
+/* 본문 끝 앱 소개 문단: --- 다음 문단을 따로 떨어진 상자로 */
+.article-body hr { border: 0; border-top: 1px solid var(--color-border); margin: 56px 0 28px; }
+.article-body hr + p {
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 48px;
+  line-height: 1.8;
+}
