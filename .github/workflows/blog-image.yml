@@ -1,4 +1,4 @@
-name: 블로그 대표 이미지 만들기
+name: 블로그 초안 — 대표 이미지와 디스코드 알림
 
 on:
   pull_request:
@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  deployments: read
 
 concurrency:
   group: blog-image-${{ github.event.pull_request.number }}
@@ -60,3 +61,14 @@ jobs:
 
           다시 만들려면 Claude 앱에서 \"이미지 다시: …\"라고 남겨 주세요."
           gh pr comment "$PR" --body "$BODY"
+
+      - name: '디스코드 #블로그 채널에 알리기'
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_BLOG_CHANNEL_ID: ${{ secrets.DISCORD_BLOG_CHANNEL_ID }}
+        run: python scripts/blog_discord.py
