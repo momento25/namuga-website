@@ -60,12 +60,27 @@ async function editOriginal(i, payload) {
   });
 }
 
-async function followUp(i, content) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function followUp(i, content, embeds = []) {
+  await sleep(350); // 디스코드 전송 속도 제한에 걸리지 않게
   await fetch(`${DISCORD}/webhooks/${i.application_id}/${i.token}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ content: content.slice(0, 1990) }),
+    body: JSON.stringify({ content: content.slice(0, 1990), embeds }),
   });
+}
+
+// 발행된 글의 머리말에서 검색어(→ 네이버 태그)와 대표 이미지 경로를 읽는다
+async function postInfo(slug, ref) {
+  const r = await gh(`/repos/${REPO}/contents/content/blog/${slug}.md?ref=${ref}`);
+  if (!r.ok) return { tags: [], image: null };
+  const text = Buffer.from(r.body.content || '', 'base64').toString('utf8');
+  const fm = (text.split('---')[1] || '');
+  const kw = /\nkeywords:\s*\n((?:\s+-\s+.*\n?)+)/.exec(fm);
+  const tags = kw ? kw[1].split('\n').map((l) => l.replace(/^\s*-\s*/, '').trim()).filter(Boolean) : [];
+  const img = /\nimage:\s*(\S+)/.exec(fm);
+  return { tags, image: img ? img[1] : null };
 }
 
 function naverSummary(body = '') {
@@ -80,7 +95,8 @@ async function publish(i, number) {
     // 이 PR에서 새로 추가된 글이 하나면 그 글 주소, 아니면 블로그 목록 주소
     const files = await gh(`/repos/${REPO}/pulls/${number}/files?per_page=100`);
     const added = (files.ok ? files.body : []).filter((f) => f.status === 'added' && /^content\/blog\/[^/]+\.md$/.test(f.filename));
-    const url = added.length === 1 ? `${SITE}/blog/${added[0].filename.slice(13, -3)}/` : `${SITE}/blog/`;
+    const slug = added.length === 1 ? added[0].filename.slice(13, -3) : '';
+    const url = slug ? `${SITE}/blog/${slug}/` : `${SITE}/blog/`;
 
     if (pr.body.merged) {
       await editOriginal(i, { components: buttonsWith(i.message, '이미 발행됨 ✓', 3) });
@@ -102,11 +118,30 @@ async function publish(i, number) {
     const included = cmp.ok && (cmp.body.status === 'identical' || cmp.body.status === 'behind');
 
     await editOriginal(i, { components: buttonsWith(i.message, '발행 완료 ✓', 3) });
-    const summary = naverSummary(pr.body.body);
     let msg = `**발행했어요** → ${url}\n사이트 반영까지 1~2분 걸려요.`;
     if (!included) msg += `\n⚠️ 마지막 수정이 main에 다 들어가지 않았을 수 있어요. Claude에게 확인을 부탁해 주세요.`;
-    if (summary) msg += `\n\n**네이버 블로그 요약본** (길게 눌러 복사)\n${summary}`;
     await followUp(i, msg);
+
+    // 네이버 블로그용: 제목 / 요약본 / 태그 / 대표 이미지를 각각 따로 보내 복사하기 쉽게
+    const summary = naverSummary(pr.body.body);
+    if (slug && summary) {
+      const ref = merged.body.sha || 'main';
+      const info = await postInfo(slug, ref);
+      const title = pr.body.title.replace(/^\[블로그 초안\]\s*/, '');
+      await followUp(i, `**네이버 블로그 올리기** · 아래 메시지를 차례로 길게 눌러 복사하세요\n\n① 제목`);
+      await followUp(i, title);
+      await followUp(i, `② 본문`);
+      await followUp(i, summary);
+      if (info.tags.length) {
+        await followUp(i, `③ 태그 (태그 칸에 하나씩)`);
+        await followUp(i, info.tags.map((t) => t.replace(/\s+/g, '')).join(' '));
+      }
+      if (info.image) {
+        await followUp(i, `④ 대표 이미지 (길게 눌러 저장 → 본문 맨 위, 사진 설명 "AI로 만든 이미지")`, [
+          { image: { url: `https://raw.githubusercontent.com/${REPO}/${ref}/images/${info.image}` }, color: 0x4b6418 },
+        ]);
+      }
+    }
   } catch (e) {
     await editOriginal(i, { components: buttonsWith(i.message, '발행 실패') }).catch(() => {});
     await followUp(i, `발행하지 못했어요: ${e.message}\nPR 링크에서 직접 Merge하거나 Claude에게 알려 주세요.`).catch(() => {});

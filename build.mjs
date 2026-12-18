@@ -353,6 +353,10 @@ function relatedHtml(post, posts) {
 
 async function buildBlogPost(post, posts = []) {
   const html = marked.parse(post.content);
+  // 본문 → 앱 받기 → 참고 자료 → 같이 읽으면 좋은 글 순서로 놓기 위해 참고 자료를 떼어 낸다
+  const refAt = html.search(/<h[23][^>]*>\s*참고 자료/);
+  const mainHtml = refAt >= 0 ? html.slice(0, refAt) : html;
+  const refsHtml = refAt >= 0 ? html.slice(refAt) : '';
   const minutes = readMinutes(post.content);
 
   const jsonLd = {
@@ -389,12 +393,13 @@ async function buildBlogPost(post, posts = []) {
       <h1>${escapeHtml(post.title)}</h1>
       ${postHeroHtml(post)}
       <div class="article-body">
-        ${html}
+        ${mainHtml}
       </div>
-      ${relatedHtml(post, posts)}
       <div class="article-cta">
         <!-- @include:cta-download -->
       </div>
+      ${refsHtml ? `<div class="article-body article-refs">${refsHtml}</div>` : ''}
+      ${relatedHtml(post, posts)}
     </div>
   </article>
 </main>
