@@ -11,6 +11,9 @@ keywords:
   - 아빠랑 대화
   - 인생 조언
   - 나무가나뭇가지에게
+branch: 부모님과 대화
+thumbnail: blog/father-story-as-fuel-card.webp
+og_image: blog/father-story-as-fuel-og.jpg
 ---
 
 아버지 이야기를 떠올리면 이상하게 지금 모습부터 생각납니다. 식탁 한쪽에 앉아 뉴스를 보거나, 통화 끝에 늘 몸 조심하라는 말을 붙이는 사람. 그런데 가끔 궁금해집니다. 저 사람도 내 나이였을 때 무언가를 시작하기 전날 밤에 잠을 못 잔 적이 있었을까. 실패하고도 다음 날 다시 나간 이유가 있었을까.
