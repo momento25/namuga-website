@@ -355,7 +355,21 @@ async function buildBlogPost(post, posts = []) {
   const html = marked.parse(post.content);
   // 본문 → 앱 받기 → 참고 자료 → 같이 읽으면 좋은 글 순서로 놓기 위해 참고 자료를 떼어 낸다
   const refAt = html.search(/<h[23][^>]*>\s*참고 자료/);
-  const mainHtml = refAt >= 0 ? html.slice(0, refAt) : html;
+  let mainHtml = refAt >= 0 ? html.slice(0, refAt) : html;
+  // 글 끝 "--- + 앱 소개 문단"이 있으면 그 문단과 앱 받기 버튼을 한 상자로 합친다
+  const noteRe = /<hr>\s*<p>([\s\S]*?)<\/p>\s*$/;
+  const note = noteRe.exec(mainHtml);
+  let appNoteHtml = '';
+  if (note) {
+    mainHtml = mainHtml.replace(noteRe, '');
+    const text = note[1].replace(/(?:&#39;|&quot;|['‘’"“”])?나무가 나뭇가지에게(?:&#39;|&quot;|['‘’"“”])?/, '<mark class="app-name">나무가 나뭇가지에게</mark>');
+    appNoteHtml = `
+      <aside class="app-note">
+        <h2>앱을 받고, 듣고 싶은 분을 초대하세요</h2>
+        <p>${text}</p>
+        <!-- @include:download-buttons -->
+      </aside>`;
+  }
   const refsHtml = refAt >= 0 ? html.slice(refAt) : '';
   const minutes = readMinutes(post.content);
 
@@ -395,9 +409,9 @@ async function buildBlogPost(post, posts = []) {
       <div class="article-body">
         ${mainHtml}
       </div>
-      <div class="article-cta">
+      ${appNoteHtml || `<div class="article-cta">
         <!-- @include:cta-download -->
-      </div>
+      </div>`}
       ${refsHtml ? `<div class="article-body article-refs">${refsHtml}</div>` : ''}
       ${relatedHtml(post, posts)}
     </div>
