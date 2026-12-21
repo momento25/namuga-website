@@ -122,8 +122,8 @@ def build(today):
               GROUP BY person_id
             ) WHERE first >= {ts(f28)}""")[0]
         people, steps = r[0], r[1:]
-        base = steps[0] or people
-        lines = [f"최근 28일 처음 온 {people}명 기준"]
+        base = people  # 설치 기록은 SDK 이전 설치자가 빠져 있어서, 처음 온 사람 수를 기준으로
+        lines = [f"최근 28일 처음 앱을 연 {people}명 기준"]
         prev = None
         for (e, label), n in zip(FUNNEL, steps):
             drop = f" · 앞 단계에서 {prev - n}명 빠짐" if prev is not None and prev > n else ''
