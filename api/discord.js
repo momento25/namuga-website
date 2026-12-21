@@ -2,7 +2,7 @@
 // 디스코드 블로그 봇의 버튼 처리. #블로그 채널의 [발행] 버튼을 누르면 해당 PR을 Merge한다.
 //
 // 필요한 환경 변수 (Vercel → Settings → Environment Variables)
-//   DISCORD_PUBLIC_KEY        디스코드 앱의 Public Key (서명 확인용)
+//   DISCORD_PUBLIC_KEY        디스코드 앱의 Public Key (서명 확인용). 봇을 옮기는 동안 쉼표로 여러 개 가능
 //   BLOG_GITHUB_TOKEN         GitHub 토큰 (namuga-website 저장소의 Pull requests·Contents 쓰기 권한)
 //   ALLOWED_DISCORD_USER_IDS  발행 버튼을 누를 수 있는 디스코드 사용자 ID (쉼표로 여러 명)
 
@@ -14,10 +14,10 @@ const SITE = 'https://namuga.app';
 const DISCORD = 'https://discord.com/api/v10';
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 
-function verify(raw, signature, timestamp) {
+function verifyWith(hexKey, raw, signature, timestamp) {
   try {
     const key = crypto.createPublicKey({
-      key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from((process.env.DISCORD_PUBLIC_KEY || '').trim(), 'hex')]),
+      key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(hexKey, 'hex')]),
       format: 'der',
       type: 'spki',
     });
@@ -25,6 +25,13 @@ function verify(raw, signature, timestamp) {
   } catch {
     return false;
   }
+}
+
+// 나무 블로그 봇 → 카일리(CMO)로 옮기는 동안 두 봇의 키를 모두 받는다
+function verify(raw, signature, timestamp) {
+  return (process.env.DISCORD_PUBLIC_KEY || '')
+    .split(',').map((k) => k.trim()).filter(Boolean)
+    .some((k) => verifyWith(k, raw, signature, timestamp));
 }
 
 const json = (obj) => new Response(JSON.stringify(obj), { headers: { 'content-type': 'application/json' } });
