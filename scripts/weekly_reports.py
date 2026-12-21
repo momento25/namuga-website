@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """매주 월요일 리포트를 디스코드로 보낸다 (GitHub Actions 전용).
 
-카일리 봇이 설정돼 있으면  #마케팅 채널의 쓰레드 두 개로:
-  「블로그 리포트」  검색(구글 서치콘솔) + 사이트 방문 경로
-  「앱 사용 리포트」 PostHog 앱 숫자
+카일리 봇이 설정돼 있으면 「나무가 나뭇가지에게」 카테고리의 채널 쓰레드로:
+  #마케팅 「블로그 리포트」   검색(구글 서치콘솔) + 사이트 방문 경로
+  #제품   「앱 사용 리포트」  PostHog 앱 숫자
+  (#제품 채널 ID가 없으면 앱 리포트도 #마케팅에)
 없으면 예전처럼 나무 블로그 봇이 #블로그 채널로 한꺼번에 보낸다.
 
 환경변수
-  KYLIE_BOT_TOKEN, DISCORD_MARKETING_CHANNEL_ID    카일리 봇과 #마케팅 채널
+  KYLIE_BOT_TOKEN                                  카일리 봇
+  DISCORD_MARKETING_CHANNEL_ID, DISCORD_PRODUCT_CHANNEL_ID
   DISCORD_BOT_TOKEN, DISCORD_BLOG_CHANNEL_ID       (예비) 나무 블로그 봇
   REPORT_MODE   report(기본) / preview(보내지 않고 로그로만) / events(이벤트 이름 목록)
 """
@@ -81,11 +83,12 @@ def main():
 
     kylie = os.environ.get('KYLIE_BOT_TOKEN', '').strip()
     mkt = os.environ.get('DISCORD_MARKETING_CHANNEL_ID', '').strip()
-    if kylie and mkt:
-        if blog:
+    prod = os.environ.get('DISCORD_PRODUCT_CHANNEL_ID', '').strip() or mkt
+    if kylie and (mkt or prod):
+        if blog and mkt:
             post(kylie, find_or_make_thread(kylie, mkt, THREAD_BLOG), '**주간 블로그 리포트**', [blog])
-        if app:
-            post(kylie, find_or_make_thread(kylie, mkt, THREAD_APP), '**주간 앱 사용 리포트**', [app])
+        if app and prod:
+            post(kylie, find_or_make_thread(kylie, prod, THREAD_APP), '**주간 앱 사용 리포트**', [app])
         return
     # 예비: 나무 블로그 봇으로 #블로그에
     embeds = [e for e in (blog, app) if e]
