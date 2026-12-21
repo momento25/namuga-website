@@ -4,6 +4,8 @@
 필요 환경변수 (GitHub Secrets)
   GSC_CLIENT_ID, GSC_CLIENT_SECRET, GSC_REFRESH_TOKEN   대표 구글 계정 승인 (우선)
   GSC_SERVICE_ACCOUNT_JSON   또는 서비스 계정 열쇠(JSON 전체)
+  POSTHOG_API_KEY, POSTHOG_PROJECT_ID   (선택) 사이트 유입 경로 + 앱 숫자 — 개인 API 키, query:read 권한
+  POSTHOG_APP_PROJECT_ID   (선택) 앱이 다른 PostHog 프로젝트일 때
   DISCORD_BOT_TOKEN, DISCORD_BLOG_CHANNEL_ID
 """
 import datetime as dt
@@ -120,6 +122,159 @@ def send(content, embeds):
         print('디스코드 보냄', r.status)
 
 
+# ── PostHog: 어디서 들어왔는지 (네이버·구글·인스타 …) ─────────────────
+PH_HOST = os.environ.get('POSTHOG_HOST', 'https://us.posthog.com').rstrip('/')
+SOURCES = """multiIf(
+    d ILIKE '%naver%', '네이버',
+    d ILIKE '%google%', '구글',
+    d ILIKE '%instagram%', '인스타그램',
+    d ILIKE '%daum%' OR d ILIKE '%kakao%', '다음·카카오',
+    d ILIKE '%bing%', '빙',
+    d ILIKE '%chatgpt%' OR d ILIKE '%openai%' OR d ILIKE '%perplexity%' OR d ILIKE '%claude%', 'AI 검색',
+    d = '$direct' OR d = '' OR d IS NULL, '직접 방문',
+    '기타')"""
+
+
+def hogql(sql):
+    req = urllib.request.Request(
+        f"{PH_HOST}/api/projects/{os.environ['POSTHOG_PROJECT_ID'].strip()}/query/",
+        data=json.dumps({'query': {'kind': 'HogQLQuery', 'query': sql}}).encode(),
+        headers={'Authorization': f"Bearer {os.environ['POSTHOG_API_KEY'].strip()}",
+                 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r).get('results', [])
+    except urllib.error.HTTPError as e:
+        print('PostHog 오류:', e.code, e.read().decode(errors='replace')[:500])
+        raise
+
+
+def entries_sql(start, end, extra_select='', group=''):
+    # 바깥에서 들어온 페이지뷰만 센다 (사이트 안에서 옮겨 다닌 건 제외)
+    return f"""
+        SELECT {SOURCES} AS src{extra_select}, count() AS n
+        FROM (
+            SELECT properties.$referring_domain AS d, properties.$pathname AS path
+            FROM events
+            WHERE event = '$pageview'
+              AND properties.$host ILIKE '%namuga.app%'
+              AND timestamp >= toDateTime('{start} 00:00:00', 'Asia/Seoul')
+              AND timestamp <  toDateTime('{end} 00:00:00', 'Asia/Seoul')
+              AND (d IS NULL OR d NOT ILIKE '%namuga.app%')
+        )
+        GROUP BY src{group}
+        ORDER BY n DESC
+        LIMIT 50"""
+
+
+def visits_field(today):
+    """최근 7일(어제까지) 유입 경로 필드. 키가 없거나 오류면 None."""
+    if not (os.environ.get('POSTHOG_API_KEY', '').strip() and os.environ.get('POSTHOG_PROJECT_ID', '').strip()):
+        return None
+    end = today                                   # 오늘 0시 전까지 = 어제까지
+    start = end - dt.timedelta(days=7)
+    pstart = start - dt.timedelta(days=7)
+    try:
+        now = {r[0]: r[1] for r in hogql(entries_sql(start, end))}
+        prev = {r[0]: r[1] for r in hogql(entries_sql(pstart, start))}
+        naver_pages = [r for r in hogql(entries_sql(start, end, ', path', ', path')) if r[0] == '네이버'][:3]
+    except Exception as e:
+        return {'name': '어디서 들어왔나 (사이트 방문)', 'value': f'PostHog 숫자를 못 가져왔어요: {e}'[:300]}
+    order = ['네이버', '구글', '인스타그램', '다음·카카오', '빙', 'AI 검색', '직접 방문', '기타']
+    lines = [f"**{k}** {now.get(k, 0)}{arrow(now.get(k, 0), prev.get(k, 0))}"
+             for k in order if now.get(k) or prev.get(k)]
+    total = sum(now.values())
+    head = f"바깥에서 들어온 방문 {total}{arrow(total, sum(prev.values()))}"
+    if naver_pages:
+        lines.append('네이버에서 많이 들어온 페이지: ' + ', '.join(f"{r[1]} ({r[2]})" for r in naver_pages))
+    return {'name': f'어디서 들어왔나 · {start.month}/{start.day}~{(end - dt.timedelta(days=1)).day}일 (사이트 방문)',
+            'value': head + ('\n' + '\n'.join(lines) if lines else '\n아직 방문 기록이 없어요')}
+
+
+# ── PostHog: 앱 사용 (활성 사용자 · 새 사용자 · 재방문 · 주요 행동) ──────────
+APP_FILTER = "properties.$lib IN ('posthog-react-native', 'posthog-ios', 'posthog-android')"
+
+
+def app_project():
+    return (os.environ.get('POSTHOG_APP_PROJECT_ID', '').strip()
+            or os.environ.get('POSTHOG_PROJECT_ID', '').strip())
+
+
+def app_embed(today):
+    """앱 주간 숫자 embed. 키가 없으면 None."""
+    if not (os.environ.get('POSTHOG_API_KEY', '').strip() and app_project()):
+        return None
+    pid_backup = os.environ.get('POSTHOG_PROJECT_ID', '')
+    os.environ['POSTHOG_PROJECT_ID'] = app_project()
+    end = today
+    start = end - dt.timedelta(days=7)
+    pstart = start - dt.timedelta(days=7)
+    ppstart = pstart - dt.timedelta(days=7)
+
+    def ts(d):
+        return f"toDateTime('{d} 00:00:00', 'Asia/Seoul')"
+
+    try:
+        active = lambda a, b: hogql(f"""
+            SELECT count(DISTINCT person_id) FROM events
+            WHERE {APP_FILTER} AND timestamp >= {ts(a)} AND timestamp < {ts(b)}""")[0][0]
+        wau, wau_prev = active(start, end), active(pstart, start)
+        # 처음 본 날 기준 새 사용자, 그리고 그 전 주 새 사용자 중 이번 주에도 쓴 비율
+        cohort = hogql(f"""
+            SELECT
+              countIf(first >= {ts(start)}) AS new_now,
+              countIf(first >= {ts(pstart)} AND first < {ts(start)}) AS new_prev,
+              countIf(first >= {ts(pstart)} AND first < {ts(start)} AND last_seen >= {ts(start)}) AS back,
+              countIf(first >= {ts(ppstart)} AND first < {ts(pstart)}) AS new_pp,
+              countIf(first >= {ts(ppstart)} AND first < {ts(pstart)} AND back_prev = 1) AS back_pp
+            FROM (
+              SELECT person_id, min(timestamp) AS first, max(timestamp) AS last_seen,
+                     max(timestamp >= {ts(pstart)} AND timestamp < {ts(start)}) AS back_prev
+              FROM events WHERE {APP_FILTER} AND timestamp < {ts(end)}
+              GROUP BY person_id
+            )""")[0]
+        new_now, new_prev, back, new_pp, back_pp = cohort
+        acts = hogql(f"""
+            SELECT event,
+                   countIf(timestamp >= {ts(start)}) AS now,
+                   countIf(timestamp < {ts(start)}) AS prev,
+                   count(DISTINCT if(timestamp >= {ts(start)}, person_id, NULL)) AS people
+            FROM events
+            WHERE {APP_FILTER} AND timestamp >= {ts(pstart)} AND timestamp < {ts(end)}
+              AND event NOT LIKE '$%'
+            GROUP BY event ORDER BY now DESC LIMIT 10""")
+        screens = hogql(f"""
+            SELECT properties.$screen_name AS s, count() AS n FROM events
+            WHERE {APP_FILTER} AND event = '$screen' AND timestamp >= {ts(start)} AND timestamp < {ts(end)}
+            GROUP BY s ORDER BY n DESC LIMIT 5""")
+    except Exception as e:
+        os.environ['POSTHOG_PROJECT_ID'] = pid_backup
+        return {'title': '앱 리포트', 'color': 0x8A6D3B,
+                'description': f'PostHog 숫자를 못 가져왔어요: {e}'[:300]}
+    os.environ['POSTHOG_PROJECT_ID'] = pid_backup
+
+    def rate(a, b):
+        return f"{a / b * 100:.0f}% ({a}/{b}명)" if b else '해당 사용자 없음'
+
+    users = (f"**주간 사용자** {wau}명{arrow(wau, wau_prev)}\n"
+             f"**새 사용자** {new_now}명{arrow(new_now, new_prev)}")
+    retention = (f"**지난주 새로 온 사람 중 이번 주에도 쓴 비율** {rate(back, new_prev)}\n"
+                 f"(그 전 주 기준: {rate(back_pp, new_pp)})")
+    act_lines = [f"`{e}` {n}회{arrow(n, p)} · {ppl}명" for e, n, p, ppl in acts if n or p]
+    scr_lines = [f"{s or '(이름 없음)'} · {n}" for s, n in screens]
+    fields = [
+        {'name': '사용자', 'value': users},
+        {'name': '재방문 (1주 리텐션)', 'value': retention},
+        {'name': '주요 행동 (전주 대비 · 한 사람 수)', 'value': '\n'.join(act_lines) or '아직 기록 없음'},
+        {'name': '많이 연 화면 상위 5', 'value': '\n'.join(scr_lines) or '아직 기록 없음'},
+    ]
+    for f in fields:
+        f['value'] = f['value'][:1020]
+    return {'title': f'앱 리포트 ({start.month}/{start.day}~{(end - dt.timedelta(days=1)).month}/{(end - dt.timedelta(days=1)).day})',
+            'color': 0x8A6D3B, 'fields': fields,
+            'footer': {'text': 'PostHog 기준 · 어제까지 7일 · 재방문은 처음 앱을 연 주의 다음 주에 다시 연 비율'}}
+
+
 def main():
     if not has_auth():
         print('구글 열쇠 없음: 건너뜀')
@@ -167,18 +322,25 @@ def main():
         tips.append(f"제목·설명 개선 후보: {path_of(r['keys'][0])} (노출 {r['impressions']}, 클릭률 {r['ctr'] * 100:.1f}%)")
     for r in new_q[:3]:
         tips.append(f"새로 보인 검색어: `{r['keys'][0]}` (노출 {r['impressions']}) → 주제 후보")
+    vf = visits_field(today)
+    if vf:
+        fields.append(vf)
     fields.append({'name': '제안', 'value': '\n'.join(tips) or '이번 주는 특별한 신호가 없어요. 숫자가 쌓이면 제안이 늘어나요.'})
     for f in fields:
         f['value'] = f['value'][:1020]
 
     period = f"{start.month}/{start.day}~{end.month}/{end.day}"
-    send('**주간 검색 리포트** · 구글 서치콘솔', [{
+    embeds = [{
         'title': f'namuga.app 검색 리포트 ({period})',
         'url': 'https://search.google.com/search-console?resource_id=sc-domain%3Anamuga.app',
         'color': 0x4B6418,
         'fields': fields,
         'footer': {'text': '서치콘솔 숫자는 2~3일 늦게 확정돼서, 3일 전까지의 7일을 봐요.'},
-    }])
+    }]
+    ae = app_embed(today)
+    if ae:
+        embeds.append(ae)
+    send('**주간 리포트** · 검색(구글 서치콘솔) · 사이트 방문 · 앱(PostHog)', embeds)
 
 
 if __name__ == '__main__':
