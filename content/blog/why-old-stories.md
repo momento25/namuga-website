@@ -50,3 +50,4 @@ image_prompt: >-
 
 1. [Xu L. 외 (2023). Effects of reminiscence therapy on psychological outcome among older adults without obvious cognitive impairment: A systematic review and meta-analysis. Frontiers in Psychiatry.](https://pmc.ncbi.nlm.nih.gov/articles/PMC10098219)
 2. [삶의 회고와 회상 요법이 어르신의 삶의 질과 삶의 만족도에 미치는 효과에 관한 문헌고찰 (버틀러의 개념 소개 포함)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10603902)
+
