@@ -188,7 +188,7 @@ def visits_field(today):
     if naver_pages:
         lines.append('네이버에서 많이 들어온 페이지: ' + ', '.join(f"{r[1]} ({r[2]})" for r in naver_pages))
     return {'name': f'어디서 들어왔나 · {start.month}/{start.day}~{(end - dt.timedelta(days=1)).day}일 (사이트 방문)',
-            'value': head + ('\n' + '\n'.join(lines) if lines else '\n아직 사이트 방문 기록이 없어요. 사이트 쪽 PostHog 연결(Vercel의 POSTHOG_KEY)이 켜져 있는지 확인이 필요해요.')}
+            'value': head + ('\n' + '\n'.join(lines) if lines else '\n아직 사이트 방문 기록이 없어요. (사이트 방문 기록은 12/21에 PostHog 키를 바로잡은 뒤부터 쌓여요)')}
 
 
 def build_search_embed(today):
