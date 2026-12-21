@@ -23,6 +23,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import app_report  # noqa: E402
+import meeting  # noqa: E402
 import seo_report  # noqa: E402
 
 API = 'https://discord.com/api/v10'
@@ -42,6 +43,12 @@ def discord(method, path, token, body=None):
     except urllib.error.HTTPError as e:
         print('디스코드 오류:', method, path.split('?')[0], e.code, e.read().decode(errors='replace')[:300])
         raise
+
+
+def new_thread(token, channel, name):
+    t = discord('POST', f'/channels/{channel}/threads', token,
+                {'name': name, 'type': 11, 'auto_archive_duration': 10080})
+    return t['id']
 
 
 def find_or_make_thread(token, channel, name):
@@ -77,11 +84,17 @@ def main():
     today = dt.datetime.now(seo_report.KST).date()
     blog = seo_report.build_search_embed(today)
     app = app_report.build(today)
+    env = lambda k: os.environ.get(k, '').strip()
+    bots = {'CPO': env('CPO_BOT_TOKEN'), 'CMO': env('CMO_BOT_TOKEN') or env('KYLIE_BOT_TOKEN'),
+            'CTO': env('CTO_BOT_TOKEN')}
+    bots = {k: v for k, v in bots.items() if v}
     if mode == 'preview':
         print(json.dumps([blog, app], ensure_ascii=False, indent=1))
+        if env('ANTHROPIC_API_KEY'):
+            meeting.run(blog, app, bots or {'CPO': 'x', 'CMO': 'x', 'CTO': 'x'}, post, new_thread, today, dry=True)
         return
+    blog_for_meeting, app_for_meeting = blog, app
 
-    env = lambda k: os.environ.get(k, '').strip()
     cmo = env('CMO_BOT_TOKEN') or env('KYLIE_BOT_TOKEN')
     cpo = env('CPO_BOT_TOKEN')
     mkt, prod = env('DISCORD_MARKETING_CHANNEL_ID'), env('DISCORD_PRODUCT_CHANNEL_ID')
@@ -95,6 +108,11 @@ def main():
     embeds = [e for e in (blog, app) if e]
     if embeds:
         seo_report.send('**주간 리포트** · 검색 · 사이트 방문 · 앱', embeds)
+
+    try:
+        meeting.run(blog_for_meeting, app_for_meeting, bots, post, new_thread, today)
+    except Exception as e:  # 회의가 실패해도 리포트는 이미 나갔다
+        print('주간 회의 실패:', e)
 
 
 if __name__ == '__main__':
