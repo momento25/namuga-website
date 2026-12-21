@@ -36,7 +36,7 @@ jobs:
           POSTHOG_APP_PROJECT_ID: ${{ secrets.POSTHOG_APP_PROJECT_ID }}
           CMO_BOT_TOKEN: ${{ secrets.CMO_BOT_TOKEN }}
           CPO_BOT_TOKEN: ${{ secrets.CPO_BOT_TOKEN }}
-          CTO_BOT_TOKEN: ${{ secrets.CTO_BOT_TOKEN }}
+          COO_BOT_TOKEN: ${{ secrets.COO_BOT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DISCORD_STRATEGY_CHANNEL_ID: ${{ secrets.DISCORD_STRATEGY_CHANNEL_ID }}
           GH_TOKEN: ${{ github.token }}
