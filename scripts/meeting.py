@@ -10,6 +10,7 @@
 import json
 import os
 import subprocess
+import urllib.error
 import urllib.request
 
 MODEL = os.environ.get('MEETING_MODEL', 'claude-sonnet-5-5')
@@ -34,14 +35,22 @@ STYLE = """말하기 규칙
 - 직접 무엇을 바꿨다고 하지 않는다. 모든 변경은 대표님 승인 뒤."""
 
 
-def claude(system, user, max_tokens=700):
+def claude(system, user, max_tokens=4000):
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps({
         'model': MODEL, 'max_tokens': max_tokens, 'system': system,
         'messages': [{'role': 'user', 'content': user}],
     }).encode(), headers={'x-api-key': os.environ['ANTHROPIC_API_KEY'].strip(),
                           'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return ''.join(b.get('text', '') for b in json.load(r)['content']).strip()
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            res = json.load(r)
+    except urllib.error.HTTPError as e:
+        print('Claude API 오류:', e.code, e.read().decode(errors='replace')[:400])
+        raise
+    text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text').strip()
+    print('Claude 응답:', res.get('stop_reason'), [b.get('type') for b in res.get('content', [])],
+          res.get('usage', {}).get('output_tokens'))
+    return text
 
 
 def embed_text(e):
@@ -105,7 +114,7 @@ def run(blog, app, bots, post, make_thread, today, dry=False):
         "형식: 첫 줄 '이번 주 핵심' 한 문장. 그다음 '대표님이 결정할 것' 1~3개를 번호로, "
         "각각 '무엇을 / 누가 / 언제까지' 한 줄과 찬성하면 기대하는 효과 한 줄. "
         "마지막 줄은 '답장으로 번호와 진행/보류를 적어 주세요.' 회의에 없던 내용은 넣지 않는다.",
-        f"{data}\n\n=== 회의 ===\n{transcript}", max_tokens=600)
+        f"{data}\n\n=== 회의 ===\n{transcript}")
 
     if dry:
         for r, t in said:
