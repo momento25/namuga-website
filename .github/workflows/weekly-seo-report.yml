@@ -5,6 +5,10 @@ on:
     # 매주 월요일 오전 9시 7분 (한국 시간) = 월요일 00:07 UTC
     - cron: '7 0 * * 1'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'report 또는 events(이벤트 이름 목록만 로그로)'
+        default: report
 
 permissions:
   contents: read
@@ -31,4 +35,5 @@ jobs:
           POSTHOG_APP_PROJECT_ID: ${{ secrets.POSTHOG_APP_PROJECT_ID }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_BLOG_CHANNEL_ID: ${{ secrets.DISCORD_BLOG_CHANNEL_ID }}
+          REPORT_MODE: ${{ github.event.inputs.mode || 'report' }}
         run: python scripts/seo_report.py

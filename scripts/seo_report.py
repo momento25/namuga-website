@@ -343,5 +343,31 @@ def main():
     send('**주간 리포트** · 검색(구글 서치콘솔) · 사이트 방문 · 앱(PostHog)', embeds)
 
 
+def list_events():
+    """앱이 남기는 이벤트·화면 이름만 로그에 찍는다 (내용·개인정보 없음)."""
+    os.environ['POSTHOG_PROJECT_ID'] = app_project()
+    print('== 이벤트 (최근 60일, 앱/웹 구분) ==')
+    for r in hogql("""
+        SELECT event, properties.$lib AS lib, count() AS n, count(DISTINCT person_id) AS people
+        FROM events WHERE timestamp > now() - INTERVAL 60 DAY
+        GROUP BY event, lib ORDER BY n DESC LIMIT 80"""):
+        print(r)
+    print('== 화면 이름 ==')
+    for r in hogql(f"""
+        SELECT properties.$screen_name AS s, count() AS n FROM events
+        WHERE event = '$screen' AND timestamp > now() - INTERVAL 60 DAY
+        GROUP BY s ORDER BY n DESC LIMIT 60"""):
+        print(r)
+    print('== 커스텀 이벤트 속성 이름 ==')
+    for r in hogql("""
+        SELECT event, arrayStringConcat(groupUniqArray(arrayJoin(JSONExtractKeys(properties))), ',') AS keys
+        FROM events WHERE timestamp > now() - INTERVAL 60 DAY AND event NOT LIKE '$%'
+        GROUP BY event LIMIT 40"""):
+        print(r[0], '|', ','.join(k for k in r[1].split(',') if not k.startswith('$'))[:400])
+
+
 if __name__ == '__main__':
-    main()
+    if os.environ.get('REPORT_MODE') == 'events':
+        list_events()
+    else:
+        main()
