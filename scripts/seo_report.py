@@ -188,98 +188,14 @@ def visits_field(today):
     if naver_pages:
         lines.append('네이버에서 많이 들어온 페이지: ' + ', '.join(f"{r[1]} ({r[2]})" for r in naver_pages))
     return {'name': f'어디서 들어왔나 · {start.month}/{start.day}~{(end - dt.timedelta(days=1)).day}일 (사이트 방문)',
-            'value': head + ('\n' + '\n'.join(lines) if lines else '\n아직 방문 기록이 없어요')}
+            'value': head + ('\n' + '\n'.join(lines) if lines else '\n아직 사이트 방문 기록이 없어요. 사이트 쪽 PostHog 연결(Vercel의 POSTHOG_KEY)이 켜져 있는지 확인이 필요해요.')}
 
 
-# ── PostHog: 앱 사용 (활성 사용자 · 새 사용자 · 재방문 · 주요 행동) ──────────
-APP_FILTER = "properties.$lib IN ('posthog-react-native', 'posthog-ios', 'posthog-android')"
-
-
-def app_project():
-    return (os.environ.get('POSTHOG_APP_PROJECT_ID', '').strip()
-            or os.environ.get('POSTHOG_PROJECT_ID', '').strip())
-
-
-def app_embed(today):
-    """앱 주간 숫자 embed. 키가 없으면 None."""
-    if not (os.environ.get('POSTHOG_API_KEY', '').strip() and app_project()):
-        return None
-    pid_backup = os.environ.get('POSTHOG_PROJECT_ID', '')
-    os.environ['POSTHOG_PROJECT_ID'] = app_project()
-    end = today
-    start = end - dt.timedelta(days=7)
-    pstart = start - dt.timedelta(days=7)
-    ppstart = pstart - dt.timedelta(days=7)
-
-    def ts(d):
-        return f"toDateTime('{d} 00:00:00', 'Asia/Seoul')"
-
-    try:
-        active = lambda a, b: hogql(f"""
-            SELECT count(DISTINCT person_id) FROM events
-            WHERE {APP_FILTER} AND timestamp >= {ts(a)} AND timestamp < {ts(b)}""")[0][0]
-        wau, wau_prev = active(start, end), active(pstart, start)
-        # 처음 본 날 기준 새 사용자, 그리고 그 전 주 새 사용자 중 이번 주에도 쓴 비율
-        cohort = hogql(f"""
-            SELECT
-              countIf(first >= {ts(start)}) AS new_now,
-              countIf(first >= {ts(pstart)} AND first < {ts(start)}) AS new_prev,
-              countIf(first >= {ts(pstart)} AND first < {ts(start)} AND last_seen >= {ts(start)}) AS back,
-              countIf(first >= {ts(ppstart)} AND first < {ts(pstart)}) AS new_pp,
-              countIf(first >= {ts(ppstart)} AND first < {ts(pstart)} AND back_prev = 1) AS back_pp
-            FROM (
-              SELECT person_id, min(timestamp) AS first, max(timestamp) AS last_seen,
-                     max(timestamp >= {ts(pstart)} AND timestamp < {ts(start)}) AS back_prev
-              FROM events WHERE {APP_FILTER} AND timestamp < {ts(end)}
-              GROUP BY person_id
-            )""")[0]
-        new_now, new_prev, back, new_pp, back_pp = cohort
-        acts = hogql(f"""
-            SELECT event,
-                   countIf(timestamp >= {ts(start)}) AS now,
-                   countIf(timestamp < {ts(start)}) AS prev,
-                   count(DISTINCT if(timestamp >= {ts(start)}, person_id, NULL)) AS people
-            FROM events
-            WHERE {APP_FILTER} AND timestamp >= {ts(pstart)} AND timestamp < {ts(end)}
-              AND event NOT LIKE '$%'
-            GROUP BY event ORDER BY now DESC LIMIT 10""")
-        screens = hogql(f"""
-            SELECT properties.$screen_name AS s, count() AS n FROM events
-            WHERE {APP_FILTER} AND event = '$screen' AND timestamp >= {ts(start)} AND timestamp < {ts(end)}
-            GROUP BY s ORDER BY n DESC LIMIT 5""")
-    except Exception as e:
-        os.environ['POSTHOG_PROJECT_ID'] = pid_backup
-        return {'title': '앱 리포트', 'color': 0x8A6D3B,
-                'description': f'PostHog 숫자를 못 가져왔어요: {e}'[:300]}
-    os.environ['POSTHOG_PROJECT_ID'] = pid_backup
-
-    def rate(a, b):
-        return f"{a / b * 100:.0f}% ({a}/{b}명)" if b else '해당 사용자 없음'
-
-    users = (f"**주간 사용자** {wau}명{arrow(wau, wau_prev)}\n"
-             f"**새 사용자** {new_now}명{arrow(new_now, new_prev)}")
-    retention = (f"**지난주 새로 온 사람 중 이번 주에도 쓴 비율** {rate(back, new_prev)}\n"
-                 f"(그 전 주 기준: {rate(back_pp, new_pp)})")
-    act_lines = [f"`{e}` {n}회{arrow(n, p)} · {ppl}명" for e, n, p, ppl in acts if n or p]
-    scr_lines = [f"{s or '(이름 없음)'} · {n}" for s, n in screens]
-    fields = [
-        {'name': '사용자', 'value': users},
-        {'name': '재방문 (1주 리텐션)', 'value': retention},
-        {'name': '주요 행동 (전주 대비 · 한 사람 수)', 'value': '\n'.join(act_lines) or '아직 기록 없음'},
-        {'name': '많이 연 화면 상위 5', 'value': '\n'.join(scr_lines) or '아직 기록 없음'},
-    ]
-    for f in fields:
-        f['value'] = f['value'][:1020]
-    return {'title': f'앱 리포트 ({start.month}/{start.day}~{(end - dt.timedelta(days=1)).month}/{(end - dt.timedelta(days=1)).day})',
-            'color': 0x8A6D3B, 'fields': fields,
-            'footer': {'text': 'PostHog 기준 · 어제까지 7일 · 재방문은 처음 앱을 연 주의 다음 주에 다시 연 비율'}}
-
-
-def main():
+def build_search_embed(today):
+    """블로그·검색 리포트 embed 하나. 구글 열쇠가 없으면 None."""
     if not has_auth():
-        print('구글 열쇠 없음: 건너뜀')
-        return
-    today = dt.datetime.now(KST).date()
+        print('구글 열쇠 없음: 검색 리포트 건너뜀')
+        return None
     end = today - dt.timedelta(days=3)          # 서치콘솔 숫자는 2~3일 늦게 확정된다
     start = end - dt.timedelta(days=6)
     pend, pstart = start - dt.timedelta(days=1), start - dt.timedelta(days=7)
@@ -330,44 +246,15 @@ def main():
         f['value'] = f['value'][:1020]
 
     period = f"{start.month}/{start.day}~{end.month}/{end.day}"
-    embeds = [{
+    return {
         'title': f'namuga.app 검색 리포트 ({period})',
         'url': 'https://search.google.com/search-console?resource_id=sc-domain%3Anamuga.app',
         'color': 0x4B6418,
         'fields': fields,
         'footer': {'text': '서치콘솔 숫자는 2~3일 늦게 확정돼서, 3일 전까지의 7일을 봐요.'},
-    }]
-    ae = app_embed(today)
-    if ae:
-        embeds.append(ae)
-    send('**주간 리포트** · 검색(구글 서치콘솔) · 사이트 방문 · 앱(PostHog)', embeds)
-
-
-def list_events():
-    """앱이 남기는 이벤트·화면 이름만 로그에 찍는다 (내용·개인정보 없음)."""
-    os.environ['POSTHOG_PROJECT_ID'] = app_project()
-    print('== 이벤트 (최근 60일, 앱/웹 구분) ==')
-    for r in hogql("""
-        SELECT event, properties.$lib AS lib, count() AS n, count(DISTINCT person_id) AS people
-        FROM events WHERE timestamp > now() - INTERVAL 60 DAY
-        GROUP BY event, lib ORDER BY n DESC LIMIT 80"""):
-        print(r)
-    print('== 화면 이름 ==')
-    for r in hogql(f"""
-        SELECT properties.$screen_name AS s, count() AS n FROM events
-        WHERE event = '$screen' AND timestamp > now() - INTERVAL 60 DAY
-        GROUP BY s ORDER BY n DESC LIMIT 60"""):
-        print(r)
-    print('== 커스텀 이벤트 속성 이름 ==')
-    for r in hogql("""
-        SELECT event, arrayStringConcat(groupUniqArray(arrayJoin(JSONExtractKeys(properties))), ',') AS keys
-        FROM events WHERE timestamp > now() - INTERVAL 60 DAY AND event NOT LIKE '$%'
-        GROUP BY event LIMIT 40"""):
-        print(r[0], '|', ','.join(k for k in r[1].split(',') if not k.startswith('$'))[:400])
+    }
 
 
 if __name__ == '__main__':
-    if os.environ.get('REPORT_MODE') == 'events':
-        list_events()
-    else:
-        main()
+    import weekly_reports
+    weekly_reports.main()

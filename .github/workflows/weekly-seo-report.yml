@@ -1,4 +1,4 @@
-name: 주간 리포트 (검색 · 방문 · 앱)
+name: 주간 리포트 (블로그 · 앱)
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'report 또는 events(이벤트 이름 목록만 로그로)'
+        description: 'report / preview(보내지 않고 로그로) / events(이벤트 이름 목록)'
         default: report
 
 permissions:
@@ -33,7 +33,9 @@ jobs:
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
           POSTHOG_APP_PROJECT_ID: ${{ secrets.POSTHOG_APP_PROJECT_ID }}
+          KYLIE_BOT_TOKEN: ${{ secrets.KYLIE_BOT_TOKEN }}
+          DISCORD_MARKETING_CHANNEL_ID: ${{ secrets.DISCORD_MARKETING_CHANNEL_ID }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_BLOG_CHANNEL_ID: ${{ secrets.DISCORD_BLOG_CHANNEL_ID }}
           REPORT_MODE: ${{ github.event.inputs.mode || 'report' }}
-        run: python scripts/seo_report.py
+        run: python scripts/weekly_reports.py
