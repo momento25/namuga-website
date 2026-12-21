@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """매주 월요일 리포트를 디스코드로 보낸다 (GitHub Actions 전용).
 
-카일리 봇이 설정돼 있으면 「나무가 나뭇가지에게」 카테고리의 채널 쓰레드로:
-  #마케팅 「블로그 리포트」   검색(구글 서치콘솔) + 사이트 방문 경로
-  #제품   「앱 사용 리포트」  PostHog 앱 숫자
-  (#제품 채널 ID가 없으면 앱 리포트도 #마케팅에)
+역할 봇이 설정돼 있으면 앱 카테고리(예: 「나무가 나뭇가지에게」)의 채널 쓰레드로:
+  CMO 봇 → #마케팅 「블로그 리포트」   검색(구글 서치콘솔) + 사이트 방문 경로
+  CPO 봇 → #제품   「앱 사용 리포트」  PostHog 앱 숫자
+봇이나 채널이 없는 쪽은 예전처럼 나무 블로그 봇이 #블로그로 보낸다.
 없으면 예전처럼 나무 블로그 봇이 #블로그 채널로 한꺼번에 보낸다.
 
 환경변수
-  KYLIE_BOT_TOKEN                                  카일리 봇
+  CMO_BOT_TOKEN (예전 이름 KYLIE_BOT_TOKEN), CPO_BOT_TOKEN
   DISCORD_MARKETING_CHANNEL_ID, DISCORD_PRODUCT_CHANNEL_ID
   DISCORD_BOT_TOKEN, DISCORD_BLOG_CHANNEL_ID       (예비) 나무 블로그 봇
   REPORT_MODE   report(기본) / preview(보내지 않고 로그로만) / events(이벤트 이름 목록)
@@ -81,15 +81,16 @@ def main():
         print(json.dumps([blog, app], ensure_ascii=False, indent=1))
         return
 
-    kylie = os.environ.get('KYLIE_BOT_TOKEN', '').strip()
-    mkt = os.environ.get('DISCORD_MARKETING_CHANNEL_ID', '').strip()
-    prod = os.environ.get('DISCORD_PRODUCT_CHANNEL_ID', '').strip() or mkt
-    if kylie and (mkt or prod):
-        if blog and mkt:
-            post(kylie, find_or_make_thread(kylie, mkt, THREAD_BLOG), '**주간 블로그 리포트**', [blog])
-        if app and prod:
-            post(kylie, find_or_make_thread(kylie, prod, THREAD_APP), '**주간 앱 사용 리포트**', [app])
-        return
+    env = lambda k: os.environ.get(k, '').strip()
+    cmo = env('CMO_BOT_TOKEN') or env('KYLIE_BOT_TOKEN')
+    cpo = env('CPO_BOT_TOKEN')
+    mkt, prod = env('DISCORD_MARKETING_CHANNEL_ID'), env('DISCORD_PRODUCT_CHANNEL_ID')
+    if blog and cmo and mkt:
+        post(cmo, find_or_make_thread(cmo, mkt, THREAD_BLOG), '**주간 블로그 리포트**', [blog])
+        blog = None
+    if app and cpo and prod:
+        post(cpo, find_or_make_thread(cpo, prod, THREAD_APP), '**주간 앱 사용 리포트**', [app])
+        app = None
     # 예비: 나무 블로그 봇으로 #블로그에
     embeds = [e for e in (blog, app) if e]
     if embeds:
