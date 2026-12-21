@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""주간 회의: 역할 봇(CPO·CMO·CTO)이 이번 주 리포트를 읽고 #전략 쓰레드에서 서로 의견을 나눈다.
+"""주간 회의: 역할 봇(CPO·CMO·COO)이 이번 주 리포트를 읽고 #전략 쓰레드에서 서로 의견을 나눈다.
 
-흐름  CPO → CMO → CTO(봇이 있을 때) → 회의 정리(대표님께 결정할 것)
+흐름  CPO(필 나이트) → CMO(카일리 제너) → COO(젠슨 황) → 회의 정리(대표님께 결정할 것)
+      봇이 없는 역할은 빠진다.
 원칙  봇은 제안만 한다. 실제 변경은 대표님이 승인한 것만.
       숫자는 리포트에 있는 것만 쓴다(지어내지 않음).
 필요  ANTHROPIC_API_KEY, DISCORD_STRATEGY_CHANNEL_ID, 역할 봇 토큰(없는 역할은 빠짐)
@@ -22,7 +23,7 @@ COMPANY = """회사: 모멘토하우스 주식회사. 앱 '나무가 나뭇가�
 ROLES = {
     'CPO': '너는 이 회사의 CPO(제품 책임자)다. 앱 사용 리포트를 가장 깊게 본다. 가입·사용 흐름, 리텐션, 이탈 화면에서 가장 중요한 문제 하나를 짚고, 원인 가설과 이번 주에 확인할 것을 말한다.',
     'CMO': '너는 이 회사의 CMO(마케팅 책임자)다. 블로그·검색·사이트 방문 리포트를 가장 깊게 보되, 앞사람(CPO) 말과 연결해서 말한다. 어떤 사람이 어디서 들어오고 어디서 끊기는지, 이번 주 블로그·채널에서 할 것 하나를 제안한다.',
-    'CTO': '너는 이 회사의 CTO(기술 책임자)다. 배포·자동화 기록을 보고, 앞사람들이 말한 문제 중 기술 쪽에서 확인하거나 고칠 수 있는 것을 짚는다. 기록이 없는 것은 모른다고 말한다.',
+    'COO': '너는 이 회사의 COO(운영 책임자)다. 앞사람(CPO·CMO)의 제안을 실제로 이번 주에 돌릴 수 있게 정리한다. 작은 팀의 시간과 비용, 운영 부담(신고·질문 승인 처리, 자동화가 잘 돌았는지)을 보고 우선순위와 순서를 제안하고, 무리한 것은 줄이자고 말한다. 기록이 없는 것은 모른다고 말한다.',
 }
 
 STYLE = """말하기 규칙
@@ -55,7 +56,7 @@ def embed_text(e):
 
 
 def tech_log():
-    """지난 7일 GitHub Actions 실행 결과 요약 (CTO용). gh 가 없으면 빈 값."""
+    """지난 GitHub Actions 실행 결과 요약 (COO용). gh 가 없으면 빈 값."""
     repo = os.environ.get('GITHUB_REPOSITORY', 'momento25/namuga-website')
     try:
         out = subprocess.run(['gh', 'api', f'repos/{repo}/actions/runs?per_page=60',
@@ -82,13 +83,13 @@ def run(blog, app, bots, post, make_thread, today, dry=False):
         print('ANTHROPIC_API_KEY 없음: 회의 건너뜀')
         return
     strategy = os.environ.get('DISCORD_STRATEGY_CHANNEL_ID', '').strip()
-    order = [r for r in ('CPO', 'CMO', 'CTO') if bots.get(r)]
+    order = [r for r in ('CPO', 'CMO', 'COO') if bots.get(r)]
     if not order or (not strategy and not dry):
         print('회의할 봇이나 #전략 채널이 없음: 건너뜀')
         return
     data = (f"{COMPANY}\n\n=== 이번 주 블로그·검색·방문 리포트 ===\n{embed_text(blog)}"
             f"\n\n=== 이번 주 앱 사용 리포트 ===\n{embed_text(app)}")
-    if 'CTO' in order:
+    if 'COO' in order:
         data += f"\n\n=== 배포·자동화 기록 ===\n{tech_log()}"
 
     said = []

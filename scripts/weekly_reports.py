@@ -86,12 +86,12 @@ def main():
     app = app_report.build(today)
     env = lambda k: os.environ.get(k, '').strip()
     bots = {'CPO': env('CPO_BOT_TOKEN'), 'CMO': env('CMO_BOT_TOKEN') or env('KYLIE_BOT_TOKEN'),
-            'CTO': env('CTO_BOT_TOKEN')}
+            'COO': env('COO_BOT_TOKEN')}
     bots = {k: v for k, v in bots.items() if v}
     if mode == 'preview':
         print(json.dumps([blog, app], ensure_ascii=False, indent=1))
         if env('ANTHROPIC_API_KEY'):
-            meeting.run(blog, app, bots or {'CPO': 'x', 'CMO': 'x', 'CTO': 'x'}, post, new_thread, today, dry=True)
+            meeting.run(blog, app, bots or {'CPO': 'x', 'CMO': 'x', 'COO': 'x'}, post, new_thread, today, dry=True)
         return
     blog_for_meeting, app_for_meeting = blog, app
 
