@@ -1,4 +1,4 @@
-name: 주간 리포트 (블로그 · 앱)
+name: 주간 리포트 (블로그 · 앱 · 회의)
 
 on:
   schedule:
@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   report:
@@ -35,6 +36,10 @@ jobs:
           POSTHOG_APP_PROJECT_ID: ${{ secrets.POSTHOG_APP_PROJECT_ID }}
           CMO_BOT_TOKEN: ${{ secrets.CMO_BOT_TOKEN }}
           CPO_BOT_TOKEN: ${{ secrets.CPO_BOT_TOKEN }}
+          CTO_BOT_TOKEN: ${{ secrets.CTO_BOT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DISCORD_STRATEGY_CHANNEL_ID: ${{ secrets.DISCORD_STRATEGY_CHANNEL_ID }}
+          GH_TOKEN: ${{ github.token }}
           KYLIE_BOT_TOKEN: ${{ secrets.KYLIE_BOT_TOKEN }}
           DISCORD_MARKETING_CHANNEL_ID: ${{ secrets.DISCORD_MARKETING_CHANNEL_ID }}
           DISCORD_PRODUCT_CHANNEL_ID: ${{ secrets.DISCORD_PRODUCT_CHANNEL_ID }}
