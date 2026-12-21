@@ -2,12 +2,13 @@
 """매주 구글 서치콘솔 숫자를 디스코드 #블로그 채널로 보낸다 (GitHub Actions 전용).
 
 필요 환경변수 (GitHub Secrets)
-  GSC_SERVICE_ACCOUNT_JSON   서치콘솔에 '제한됨' 권한으로 추가한 서비스 계정의 열쇠(JSON 전체)
+  GSC_CLIENT_ID, GSC_CLIENT_SECRET, GSC_REFRESH_TOKEN   대표 구글 계정 승인 (우선)
+  GSC_SERVICE_ACCOUNT_JSON   또는 서비스 계정 열쇠(JSON 전체)
   DISCORD_BOT_TOKEN, DISCORD_BLOG_CHANNEL_ID
 """
 import datetime as dt
 import json
-import os, os, re, subprocess, sys, urllib.parse, urllib.request
+import os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
@@ -16,7 +17,28 @@ SITE = 'sc-domain:namuga.app'
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
+def has_auth():
+    return bool(os.environ.get('GSC_REFRESH_TOKEN', '').strip() or
+                os.environ.get('GSC_SERVICE_ACCOUNT_JSON', '').strip())
+
+
 def token():
+    # 1순위: 대표 구글 계정으로 한 번 승인해 받은 리프레시 토큰
+    if os.environ.get('GSC_REFRESH_TOKEN', '').strip():
+        data = urllib.parse.urlencode({
+            'client_id': os.environ['GSC_CLIENT_ID'].strip(),
+            'client_secret': os.environ['GSC_CLIENT_SECRET'].strip(),
+            'refresh_token': os.environ['GSC_REFRESH_TOKEN'].strip(),
+            'grant_type': 'refresh_token',
+        }).encode()
+        req = urllib.request.Request('https://oauth2.googleapis.com/token', data=data)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)['access_token']
+        except urllib.error.HTTPError as e:
+            print('구글 로그인 오류:', e.code, e.read().decode(errors='replace')[:500])
+            raise
+    # 2순위: 서비스 계정
     info = json.loads(os.environ['GSC_SERVICE_ACCOUNT_JSON'])
     cred = service_account.Credentials.from_service_account_info(
         info, scopes=['https://www.googleapis.com/auth/webmasters.readonly'])
@@ -99,8 +121,8 @@ def send(content, embeds):
 
 
 def main():
-    if not os.environ.get('GSC_SERVICE_ACCOUNT_JSON', '').strip():
-        print('GSC_SERVICE_ACCOUNT_JSON 없음: 건너뜀')
+    if not has_auth():
+        print('구글 열쇠 없음: 건너뜀')
         return
     today = dt.datetime.now(KST).date()
     end = today - dt.timedelta(days=3)          # 서치콘솔 숫자는 2~3일 늦게 확정된다
